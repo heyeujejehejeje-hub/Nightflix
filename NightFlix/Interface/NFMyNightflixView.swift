@@ -116,7 +116,7 @@ struct NFMyNightflixView: View {
     private var statsLine: String {
         let saved = myList.items.count
         let inProgress = app.continueWatching.items.count
-        return "\(saved) in Mi lista · \(inProgress) in progress"
+        return "\(saved) en Mi lista · \(inProgress) en curso"
     }
 
     // MARK: Sections
