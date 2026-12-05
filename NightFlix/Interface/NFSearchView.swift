@@ -1,7 +1,7 @@
 import Observation
 import SwiftUI
 
-/// Full-screen search: "Top Searches" while idle, a poster grid of films and series
+/// Full-screen search: "Búsquedas populares" while idle, a poster grid of films and series
 /// (including what matching actors are known for) while typing.
 struct NFSearchView: View {
     var body: some View {
@@ -128,7 +128,7 @@ private struct NFSearchScreen: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Back")
+            .accessibilityLabel("Volver")
 
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
@@ -138,7 +138,7 @@ private struct NFSearchScreen: View {
                 TextField(
                     "",
                     text: $model.query,
-                    prompt: Text("Search films, series, actors").foregroundStyle(NF.textTertiary)
+                    prompt: Text("Buscar películas, series y actores").foregroundStyle(NF.textTertiary)
                 )
                 .font(.system(size: 16))
                 .foregroundStyle(.white)
@@ -158,7 +158,7 @@ private struct NFSearchScreen: View {
                             .foregroundStyle(NF.textTertiary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Clear search")
+                    .accessibilityLabel("Borrar búsqueda")
                 }
             }
             .padding(.horizontal, 12)
@@ -174,7 +174,7 @@ private struct NFSearchScreen: View {
 
     @ViewBuilder
     private var topSearches: some View {
-        Text("Top Searches")
+        Text("Búsquedas populares")
             .font(.system(size: 20, weight: .bold))
             .foregroundStyle(.white)
             .padding(.horizontal, NF.gutter)
@@ -242,7 +242,7 @@ private struct NFSearchScreen: View {
                     .contentShape(Circle())
             }
             .buttonStyle(NFPressableStyle(scale: 0.9))
-            .accessibilityLabel("Play \(item.displayTitle)")
+            .accessibilityLabel("Reproducir \(item.displayTitle)")
         }
         .padding(.horizontal, NF.gutter)
     }
@@ -266,19 +266,19 @@ private struct NFSearchScreen: View {
                 .padding(.top, 16)
             } else if model.didFail {
                 emptyState(
-                    title: "Search isn't working right now",
-                    message: "Check your connection and try again.",
+                    title: "La búsqueda no está disponible",
+                    message: "Comprueba tu conexión e inténtalo de nuevo.",
                     showsRetry: true
                 )
             } else {
                 emptyState(
                     title: "No matches for “\(model.trimmedQuery)”",
-                    message: "Try another title, actor or genre.",
+                    message: "Prueba con otro título, actor o género.",
                     showsRetry: false
                 )
             }
         } else {
-            Text("Films & Series")
+            Text("Películas y series")
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, NF.gutter)
@@ -313,7 +313,7 @@ private struct NFSearchScreen: View {
                 .multilineTextAlignment(.center)
 
             if showsRetry {
-                Button("Try Again") {
+                Button("Intentar de nuevo") {
                     model.retry()
                 }
                 .font(.system(size: 14, weight: .semibold))
