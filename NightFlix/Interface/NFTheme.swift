@@ -1,32 +1,31 @@
 import SwiftUI
 
-/// Design tokens for the Nightflix interface: a true-black canvas, neutral greys for
-/// secondary text and surfaces, white primary actions, and the user's accent colour
-/// (Nightflix red by default) reserved for badges, progress and selection.
+/// WERO's visual system: deep midnight surfaces, soft contrast, generous rounded geometry,
+/// and a vivid aqua accent for a calm, premium cinema atmosphere.
 enum NF {
     // MARK: Palette
 
-    static let canvas = Color.black
+    static let canvas = Color(red: 0.027, green: 0.039, blue: 0.075)
     /// Sheets and raised panels.
-    static let surface = Color(white: 0.11)
+    static let surface = Color(red: 0.055, green: 0.075, blue: 0.125)
     /// Fields, secondary buttons and placeholders.
-    static let surfaceRaised = Color(white: 0.17)
-    static let hairline = Color.white.opacity(0.1)
+    static let surfaceRaised = Color(red: 0.085, green: 0.115, blue: 0.18)
+    static let hairline = Color(red: 0.30, green: 0.39, blue: 0.52).opacity(0.28)
 
     static let textPrimary = Color.white
-    static let textSecondary = Color(white: 0.72)
-    static let textTertiary = Color(white: 0.5)
-    static let textMuted = Color(white: 0.38)
+    static let textSecondary = Color(red: 0.72, green: 0.78, blue: 0.88)
+    static let textTertiary = Color(red: 0.48, green: 0.56, blue: 0.69)
+    static let textMuted = Color(red: 0.34, green: 0.41, blue: 0.53)
 
     /// TMDB score tint (Netflix-style "match" green).
     static let positive = Color(red: 0.27, green: 0.83, blue: 0.47)
 
     // MARK: Metrics
 
-    static let gutter: CGFloat = 16
-    static let posterCorner: CGFloat = 4
-    static let cardCorner: CGFloat = 6
-    static let buttonCorner: CGFloat = 5
+    static let gutter: CGFloat = 18
+    static let posterCorner: CGFloat = 9
+    static let cardCorner: CGFloat = 16
+    static let buttonCorner: CGFloat = 13
 
     /// Poster width for the home rails, scaled to the container.
     static func posterWidth(for containerWidth: CGFloat) -> CGFloat {
@@ -319,20 +318,20 @@ struct NFRoundIconButton: View {
 
 // MARK: - Wordmark
 
-/// The Nightflix wordmark used in the home header.
+/// The WERO wordmark used in the home header.
 struct NFWordmark: View {
     var size: CGFloat = 27
     @Environment(\.nightflixAccent) private var accent
 
     var body: some View {
-        Text("Nightflix")
-            .font(.system(size: size, weight: .heavy, design: .rounded))
-            .kerning(-0.4)
-            .foregroundStyle(accent)
-            .shadow(color: accent.opacity(0.55), radius: 10)
+        Text("WERO")
+            .font(.system(size: size, weight: .black, design: .rounded))
+            .kerning(-1.1)
+            .foregroundStyle(LinearGradient(colors: [Color(red: 0.40, green: 0.96, blue: 0.86), Color(red: 0.40, green: 0.68, blue: 1.0)], startPoint: .leading, endPoint: .trailing))
+            .shadow(color: Color(red: 0.28, green: 0.88, blue: 0.86).opacity(0.32), radius: 14)
             .lineLimit(1)
             .fixedSize()
-            .accessibilityLabel("Nightflix")
+            .accessibilityLabel("WERO")
     }
 }
 
