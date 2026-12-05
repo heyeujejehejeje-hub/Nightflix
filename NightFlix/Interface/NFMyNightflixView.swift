@@ -68,7 +68,7 @@ struct NFMyNightflixView: View {
             Spacer()
 
             Button {
-                router.openBuscar()
+                router.openSearch()
             } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 21, weight: .medium))
@@ -78,7 +78,7 @@ struct NFMyNightflixView: View {
             .accessibilityLabel("Buscar")
 
             Button {
-                router.openAjustes()
+                router.openSettings()
             } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 21, weight: .medium))
@@ -327,7 +327,7 @@ struct NFMyNightflixView: View {
 
     private var settingsRow: some View {
         Button {
-            router.openAjustes()
+            router.openSettings()
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "gearshape")
