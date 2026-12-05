@@ -16,7 +16,7 @@ struct NFRootView: View {
             switch self {
             case .home: return "Inicio"
             case .newHot: return "Explorar"
-            case .my: return "My WERO"
+            case .my: return "Mi WERO"
             }
         }
     }
