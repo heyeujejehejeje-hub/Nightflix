@@ -41,8 +41,8 @@ enum NightFlixUserConfiguration {
         defaults.removeObject(forKey: AppSettingsStorageKey.streamingProviderBaseURL)
         defaults.set(currentStreamingProviderMigrationVersion, forKey: key)
     }
-    /// The original Nightflix red, used when no custom accent has been chosen.
-    static let defaultAccentColorHex = "e50914"
+    /// WERO aqua, used when no custom accent has been chosen.
+    static let defaultAccentColorHex = "67E6D2"
 
     /// The effective TMDB token: a user-saved override if valid, otherwise the baked-in default.
     static var effectiveTMDBCredential: String {
@@ -61,7 +61,7 @@ enum NightFlixUserConfiguration {
     }
 
     /// The effective accent colour as a 6-digit hex string (no `#`): the user's chosen
-    /// colour when set and valid, otherwise the default Nightflix red.
+    /// colour when set and valid, otherwise the WERO aqua.
     static var effectiveAccentColorHex: String {
         let stored = normalizedAccentColorHex(
             from: UserDefaults.standard.string(forKey: AppSettingsStorageKey.accentColorHex) ?? ""
