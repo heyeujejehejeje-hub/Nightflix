@@ -203,7 +203,7 @@ private struct NFTabBar: View {
     let selected: NFRootView.Tab
     let onSelect: (NFRootView.Tab) -> Void
 
-    @Environment(\\.nightflixAccent) private var accent
+    @Environment(\.nightflixAccent) private var accent
 
     var body: some View {
         HStack(spacing: 5) {
