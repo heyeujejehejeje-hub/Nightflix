@@ -277,6 +277,54 @@ struct NFContentRatingsPayload: Decodable {
     let results: [NFLossy<Rating>]?
 }
 
+/// Streaming services listed by TMDB for a country. These are availability links,
+/// not direct playback streams.
+struct NFWatchProvider: Decodable, Identifiable, Hashable {
+    let providerID: Int
+    let providerName: String
+    let logoPath: String?
+    let displayPriority: Int?
+
+    var id: Int { providerID }
+
+    enum CodingKeys: String, CodingKey {
+        case providerID = "provider_id"
+        case providerName = "provider_name"
+        case logoPath = "logo_path"
+        case displayPriority = "display_priority"
+    }
+}
+
+struct NFWatchProviderPayload: Decodable {
+    struct Region: Decodable {
+        let link: URL?
+        let flatrate: [NFLossy<NFWatchProvider>]?
+        let rent: [NFLossy<NFWatchProvider>]?
+        let buy: [NFLossy<NFWatchProvider>]?
+        let free: [NFLossy<NFWatchProvider>]?
+        let ads: [NFLossy<NFWatchProvider>]?
+    }
+
+    let results: [String: Region]?
+}
+
+struct NFWatchAvailability: Decodable {
+    let link: URL?
+    let providers: [NFWatchProvider]
+
+    static func make(from payload: NFWatchProviderPayload, region: String) -> NFWatchAvailability {
+        let value = payload.results?[region]
+        let groups = [value?.flatrate, value?.free, value?.ads, value?.rent, value?.buy]
+        var seen = Set<Int>()
+        let providers = groups
+            .flatMap { $0 ?? [] }
+            .compactMap(\\.value)
+            .filter { seen.insert($0.id).inserted }
+            .sorted { ($0.displayPriority ?? 999) < ($1.displayPriority ?? 999) }
+        return NFWatchAvailability(link: value?.link, providers: providers)
+    }
+}
+
 struct NFNamedPayload: Decodable, Hashable {
     let id: Int
     let name: String
@@ -436,6 +484,14 @@ enum NFCatalogService {
                 URLQueryItem(name: "include_video_language", value: "en,null")
             ]
         )
+    }
+
+    static func watchAvailability(type: WatchType, id: Int, region: String = "US") async throws -> NFWatchAvailability {
+        let payload = try await service.fetchObject(
+            NFWatchProviderPayload.self,
+            path: "/3/(type.tmdbPath)/(id)/watch/providers"
+        )
+        return NFWatchAvailability.make(from: payload, region: region)
     }
 
     static func season(seriesId: Int, number: Int) async throws -> [NFEpisodePayload] {
