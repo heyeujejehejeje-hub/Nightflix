@@ -16,7 +16,7 @@ struct NFRootView: View {
             switch self {
             case .home: return "Home"
             case .newHot: return "New & Hot"
-            case .my: return "My Nightflix"
+            case .my: return "My WERO"
             }
         }
     }
@@ -231,13 +231,13 @@ private struct NFTabBar: View {
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                Color.black.opacity(0.72)
+                Color(red: 0.035, green: 0.055, blue: 0.095).opacity(0.9)
             }
             .ignoresSafeArea(edges: .bottom)
         }
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color.white.opacity(0.08))
+                .fill(Color(red: 0.40, green: 0.78, blue: 0.88).opacity(0.22))
                 .frame(height: 0.5)
         }
     }
