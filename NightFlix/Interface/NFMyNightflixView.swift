@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// "My WERO": the personal tab — progress, My List, rated titles, reminders and
-/// recently watched, plus the entry point to Settings.
+/// "My WERO": the personal tab — progress, Mi lista, rated titles, reminders and
+/// recently watched, plus the entry point to Ajustes.
 struct NFMyNightflixView: View {
     let scrollToTopToken: Int
 
@@ -68,24 +68,24 @@ struct NFMyNightflixView: View {
             Spacer()
 
             Button {
-                router.openSearch()
+                router.openBuscar()
             } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 21, weight: .medium))
                     .frame(width: 40, height: 40)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Search")
+            .accessibilityLabel("Buscar")
 
             Button {
-                router.openSettings()
+                router.openAjustes()
             } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 21, weight: .medium))
                     .frame(width: 40, height: 40)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Settings")
+            .accessibilityLabel("Ajustes")
         }
         .buttonStyle(.plain)
         .foregroundStyle(.white)
@@ -100,7 +100,7 @@ struct NFMyNightflixView: View {
             NFProfileAvatar(size: 72)
 
             VStack(spacing: 4) {
-                Text("Your WERO")
+                Text("Tu WERO")
                     .font(.system(size: 19, weight: .bold))
                     .foregroundStyle(.white)
 
@@ -116,7 +116,7 @@ struct NFMyNightflixView: View {
     private var statsLine: String {
         let saved = myList.items.count
         let inProgress = app.continueWatching.items.count
-        return "\(saved) in My List · \(inProgress) in progress"
+        return "\(saved) in Mi lista · \(inProgress) in progress"
     }
 
     // MARK: Sections
@@ -126,7 +126,7 @@ struct NFMyNightflixView: View {
         let posterWidth = NF.posterWidth(for: width)
 
         if !app.continueWatching.items.isEmpty {
-            section("Continue Watching") {
+            section("Seguir viendo") {
                 rail {
                     ForEach(app.continueWatching.items) { entry in
                         NFContinueCard(
@@ -145,9 +145,9 @@ struct NFMyNightflixView: View {
             }
         }
 
-        section("My List", accessory: myList.items.count > 4 ? AnyView(seeAllLink) : nil) {
+        section("Mi lista", accessory: myList.items.count > 4 ? AnyView(seeAllLink) : nil) {
             if myList.items.isEmpty {
-                Text("Tap + on any title to save it here.")
+                Text("Toca + en cualquier título para guardarlo aquí.")
                     .font(.system(size: 14))
                     .foregroundStyle(NF.textTertiary)
                     .padding(.horizontal, NF.gutter)
@@ -161,7 +161,7 @@ struct NFMyNightflixView: View {
         }
 
         if !app.library.liked.isEmpty {
-            section("Titles You've Rated") {
+            section("Títulos que valoraste") {
                 rail {
                     ForEach(app.library.liked) { saved in
                         NFPosterButton(item: saved.mediaItem, width: posterWidth)
@@ -171,7 +171,7 @@ struct NFMyNightflixView: View {
         }
 
         if !app.library.reminders.isEmpty {
-            section("Reminders") {
+            section("Recordatorios") {
                 rail {
                     ForEach(app.library.reminders) { reminder in
                         VStack(alignment: .leading, spacing: 6) {
@@ -189,7 +189,7 @@ struct NFMyNightflixView: View {
         }
 
         if !app.history.items.isEmpty {
-            section("Recently Watched") {
+            section("Vistos recientemente") {
                 VStack(spacing: 14) {
                     ForEach(app.history.items) { entry in
                         historyRow(entry)
@@ -203,7 +203,7 @@ struct NFMyNightflixView: View {
     private var seeAllLink: some View {
         NavigationLink(value: NFMyListDestination.all) {
             HStack(spacing: 3) {
-                Text("See All")
+                Text("Ver todo")
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .bold))
             }
@@ -296,7 +296,7 @@ struct NFMyNightflixView: View {
 
     private func historySubtitle(_ entry: WatchItem) -> String {
         guard entry.type == .tv, let season = entry.season, let episode = entry.episode else {
-            return "Film"
+            return "Película"
         }
 
         if let name = entry.episodeName, !name.isEmpty {
@@ -311,11 +311,11 @@ struct NFMyNightflixView: View {
                 .font(.system(size: 40, weight: .light))
                 .foregroundStyle(NF.textTertiary)
 
-            Text("Your space is empty for now")
+            Text("Tu espacio está vacío por ahora")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
 
-            Text("What you watch, save to My List or rate shows up here.")
+            Text("What you watch, save to Mi lista or rate shows up here.")
                 .font(.system(size: 14))
                 .foregroundStyle(NF.textTertiary)
                 .multilineTextAlignment(.center)
@@ -327,7 +327,7 @@ struct NFMyNightflixView: View {
 
     private var settingsRow: some View {
         Button {
-            router.openSettings()
+            router.openAjustes()
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "gearshape")
@@ -336,9 +336,9 @@ struct NFMyNightflixView: View {
                     .background(NF.surfaceRaised, in: Circle())
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("App Settings")
+                    Text("App Ajustes")
                         .font(.system(size: 15, weight: .semibold))
-                    Text("Accent colour, haptics, data")
+                    Text("Color, vibración y datos")
                         .font(.system(size: 12.5))
                         .foregroundStyle(NF.textTertiary)
                 }
@@ -456,9 +456,9 @@ struct NFMyListGrid: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Back")
+                .accessibilityLabel("Volver")
 
-                Text("My List")
+                Text("Mi lista")
                     .font(.system(size: 20, weight: .bold))
 
                 Spacer()
