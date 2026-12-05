@@ -192,7 +192,7 @@ struct NFTitlePage: View {
                     ForEach(availability.providers) { provider in
                         HStack(spacing: 9) {
                             if let path = provider.logoPath,
-                               let url = URL(string: "https://image.tmdb.org/t/p/w92\\(path)") {
+                               let url = URL(string: "https://image.tmdb.org/t/p/w92\(path)") {
                                 AsyncImage(url: url) { image in
                                     image.resizable().scaledToFit()
                                 } placeholder: {
