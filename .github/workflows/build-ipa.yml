@@ -1,18 +1,21 @@
-name: Build unsigned NightFlix IPA
+name: Build unsigned WERO IPA
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: nightflix-unsigned-ipa-${{ github.ref }}
+  group: wero-unsigned-ipa-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-unsigned-ipa:
-    name: Build unsigned IPA for KSign
+    name: Build WERO unsigned IPA for KSign
     runs-on: macos-15
     steps:
       - name: Checkout
@@ -45,12 +48,12 @@ jobs:
           mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/NightFlix.app
           cd build/ipa
-          /usr/bin/zip -r "$GITHUB_WORKSPACE/NightFlix-unsigned.ipa" Payload
+          /usr/bin/zip -r "$GITHUB_WORKSPACE/WERO-unsigned.ipa" Payload
 
       - name: Upload unsigned IPA for KSign
         uses: actions/upload-artifact@v4
         with:
-          name: NightFlix-unsigned-IPA
+          name: WERO-unsigned-IPA
           path: NightFlix-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
