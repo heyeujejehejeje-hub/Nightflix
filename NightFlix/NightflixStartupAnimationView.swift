@@ -143,10 +143,6 @@ struct NightflixStartupAnimationView: View {
         NightFlixStyle.accentColor
     }
 
-    private var frizzleBlue: Color {
-        Color(hex: "2F80FF")
-    }
-
     @MainActor
     private func runAnimationIfNeeded() async {
         guard !hasStarted else { return }
