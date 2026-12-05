@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The launch intro: the Nightflix wordmark builds letter by letter, a light sweep and a
+/// The launch intro: the WERO wordmark builds letter by letter, a light sweep and a
 /// "tu-dum" punch, then the tagline, before handing off to the app.
 struct NightflixStartupAnimationView: View {
     let animationsEnabled: Bool
@@ -19,13 +19,13 @@ struct NightflixStartupAnimationView: View {
     @State private var contentOpacity = 1.0
     @State private var contentScale = 0.96
 
-    private let wordmarkLetters = Array("Nightflix")
+    private let wordmarkLetters = Array("WERO")
     private let letterSpacing: CGFloat = 1
     private let wordmarkFontSize: CGFloat = 46
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            NF.canvas.ignoresSafeArea()
 
             RadialGradient(
                 colors: [accentColor.opacity(0.20 * max(glowProgress, glowFlare)), .clear],
@@ -131,14 +131,10 @@ struct NightflixStartupAnimationView: View {
 
     private var tagline: some View {
         HStack(spacing: 0) {
-            Text("an app by ")
+            Text("Your next story starts here")
                 .foregroundStyle(.white.opacity(0.74))
-
-            Text("Frizzle")
-                .foregroundStyle(frizzleBlue)
-                .nightflixSloganGlow(color: frizzleBlue)
         }
-        .font(.system(size: 22, weight: .semibold))
+        .font(.system(size: 16, weight: .semibold))
         .lineLimit(1)
         .minimumScaleFactor(0.72)
     }
