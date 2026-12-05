@@ -219,7 +219,8 @@ struct NFHomeView: View {
         }
 
         let cardWidth = width - NF.gutter * 2
-        return CGSize(width: cardWidth, height: min(cardWidth * 1.42, height * 0.66))
+        // A cinematic landscape feature replaces the oversized portrait poster.
+        return CGSize(width: cardWidth, height: min(cardWidth * 0.78, height * 0.42))
     }
 
     @ViewBuilder
@@ -229,7 +230,7 @@ struct NFHomeView: View {
                 item: item,
                 artwork: feed.heroArtwork,
                 size: size,
-                isWide: width > 700,
+                isWide: true,
                 onAmbientColor: { color in
                     withAnimation(.easeInOut(duration: 0.7)) {
                         ambient = color
