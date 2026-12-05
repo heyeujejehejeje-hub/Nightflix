@@ -35,7 +35,7 @@ struct PlayerView: View {
             WebView(
                 url: item.generatedURL,
                 reloadToken: reloadToken,
-                isCargando: $isCargando,
+                isLoading: $isCargando,
                 errorMessage: $errorMessage,
                 onMessage: handle
             )
