@@ -14,8 +14,8 @@ struct NFRootView: View {
 
         var title: String {
             switch self {
-            case .home: return "Home"
-            case .newHot: return "Explore"
+            case .home: return "Inicio"
+            case .newHot: return "Explorar"
             case .my: return "My WERO"
             }
         }
