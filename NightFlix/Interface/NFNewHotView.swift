@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// New & Hot: Coming Soon (with release reminders), Everyone's Watching and today's Top
+/// Novedades: Coming Soon (with release reminders), Everyone's Watching and today's Top
 /// 10s, with jump chips that track the section you're scrolling through.
 struct NFNewHotView: View {
     let scrollToTopToken: Int
@@ -87,12 +87,12 @@ struct NFNewHotView: View {
             "Notifications are off",
             isPresented: Binding(get: { alertMessage != nil }, set: { if !$0 { alertMessage = nil } })
         ) {
-            Button("Open Settings") {
+            Button("Abrir ajustes") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
             }
-            Button("Not Now", role: .cancel) {}
+            Button("Ahora no", role: .cancel) {}
         } message: {
             Text(alertMessage ?? "")
         }
@@ -102,14 +102,14 @@ struct NFNewHotView: View {
 
     private var header: some View {
         HStack {
-            Text("New & Hot")
+            Text("Novedades")
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
 
             Spacer()
 
             Button {
-                router.openSearch()
+                router.openBuscar()
             } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 21, weight: .medium))
@@ -118,7 +118,7 @@ struct NFNewHotView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Search")
+            .accessibilityLabel("Buscar")
         }
         .padding(.leading, NF.gutter)
         .padding(.trailing, 8)
@@ -252,13 +252,13 @@ struct NFNewHotView: View {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 28))
                 .foregroundStyle(NF.textTertiary)
-            Text("New & Hot didn't load.")
+            Text("Novedades didn't load.")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
             Button {
                 Task { await model.reload() }
             } label: {
-                Text("Try Again")
+                Text("Intentar de nuevo")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 20)
@@ -321,7 +321,7 @@ private struct NFUpcomingRow: View {
                     Button {
                         router.openTitle(item)
                     } label: {
-                        NFIconActionLabel(title: "Info", systemImage: "info.circle")
+                        NFIconActionLabel(title: "Información", systemImage: "info.circle")
                     }
                     .buttonStyle(NFPressableStyle(scale: 0.92))
                 }
@@ -408,14 +408,14 @@ private struct NFFeatureRow: View {
                         HapticManager.shared.success()
                         myList.toggle(MyListItem(item))
                     } label: {
-                        NFIconActionLabel(title: "My List", systemImage: isInMyList ? "checkmark" : "plus")
+                        NFIconActionLabel(title: "Mi lista", systemImage: isInMyList ? "checkmark" : "plus")
                     }
                     .buttonStyle(NFPressableStyle(scale: 0.92))
 
                     Button {
                         app.play(item, router: router)
                     } label: {
-                        NFIconActionLabel(title: "Play", systemImage: "play.fill")
+                        NFIconActionLabel(title: "Reproducir", systemImage: "play.fill")
                     }
                     .buttonStyle(NFPressableStyle(scale: 0.92))
                 }
@@ -442,7 +442,7 @@ private struct NFFeatureRow: View {
     }
 }
 
-/// 16:9 key art (textless where TMDB has it) for the New & Hot cards.
+/// 16:9 key art (textless where TMDB has it) for the Novedades cards.
 private struct NFWideArtwork: View {
     let item: MediaItem
 
