@@ -77,6 +77,7 @@ struct NFRootView: View {
         .environment(app)
         .environmentObject(myList)
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .environment(\.locale, Locale(identifier: "es_MX"))
         .preferredColorScheme(.dark)
         .onAppear {
             if !startupEnabled {
