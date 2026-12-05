@@ -465,7 +465,7 @@ struct NFTitlePage: View {
             }
 
             if let url = item.tmdbWebURL {
-                CompartirLink(item: url, subject: Text(facts.title), message: Text("Watch \(facts.title) on Nightflix")) {
+                ShareLink(item: url, subject: Text(facts.title), message: Text("Watch \(facts.title) on Nightflix")) {
                     NFIconActionLabel(title: "Compartir", systemImage: "paperplane")
                 }
             }
