@@ -61,7 +61,7 @@ struct NFMyNightflixView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text("My WERO")
+            Text("Mi WERO")
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
 
@@ -315,7 +315,7 @@ struct NFMyNightflixView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
 
-            Text("What you watch, save to Mi lista or rate shows up here.")
+            Text("Aquí aparecerán tus reproducciones, títulos guardados y valoraciones.")
                 .font(.system(size: 14))
                 .foregroundStyle(NF.textTertiary)
                 .multilineTextAlignment(.center)
@@ -336,7 +336,7 @@ struct NFMyNightflixView: View {
                     .background(NF.surfaceRaised, in: Circle())
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("App Ajustes")
+                    Text("Ajustes de la aplicación")
                         .font(.system(size: 15, weight: .semibold))
                     Text("Color, vibración y datos")
                         .font(.system(size: 12.5))
