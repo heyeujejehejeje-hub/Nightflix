@@ -94,7 +94,7 @@ struct NFHomeView: View {
                 Spacer()
 
                 Button {
-                    router.openBuscar()
+                    router.openSearch()
                 } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 21, weight: .medium))
