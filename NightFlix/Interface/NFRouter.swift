@@ -6,6 +6,7 @@ import SwiftUI
 /// level installs its own router with `.nfRouterHost()`, so a title opened from a
 /// title page stacks above it instead of fighting the root for presentation.
 @Observable
+@MainActor
 final class NFRouter {
     enum Sheet: Identifiable {
         case preview(MediaItem)
@@ -154,6 +155,7 @@ private struct NFRouterHost: ViewModifier {
 
 // MARK: - Playback helper
 
+@MainActor
 extension NFAppModel {
     /// Builds, records and presents playback for a title (resuming where possible).
     func play(_ media: MediaItem, router: NFRouter) {
