@@ -252,7 +252,7 @@ struct NFNewHotView: View {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 28))
                 .foregroundStyle(NF.textTertiary)
-            Text("Novedades didn't load.")
+            Text("No se pudieron cargar las novedades.")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
             Button {
