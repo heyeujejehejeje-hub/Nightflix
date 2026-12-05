@@ -41,6 +41,8 @@ final class NFTitleModel {
     private(set) var episodesBySeason: [Int: [NFEpisodePayload]] = [:]
     private(set) var loadingSeason: Int?
     private(set) var failedSeasons: Set<Int> = []
+    private(set) var watchAvailability: NFWatchAvailability?
+    private(set) var isLoadingAvailability = false
 
     @ObservationIgnored private var loadedKey: String?
 
@@ -54,6 +56,10 @@ final class NFTitleModel {
             let payload = try await NFCatalogService.title(type: item.nfType, id: item.id)
             self.payload = payload
             isLoading = false
+
+            isLoadingAvailability = true
+            watchAvailability = try? await NFCatalogService.watchAvailability(type: item.nfType, id: item.id, region: "US")
+            isLoadingAvailability = false
 
             guard !item.isMovie else { return }
 
