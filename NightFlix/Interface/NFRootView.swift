@@ -200,83 +200,109 @@ struct NFRootView: View {
 
 // MARK: - Tab bar
 
+/// Floating WERO dock: a compact glass surface with a softly animated active capsule.
 private struct NFTabBar: View {
     let selected: NFRootView.Tab
     let onSelect: (NFRootView.Tab) -> Void
 
     @Environment(\.nightflixAccent) private var accent
+    @Namespace private var selectionAnimation
 
     var body: some View {
         HStack(spacing: 5) {
             ForEach(NFRootView.Tab.allCases) { tab in
-                let isSelected = selected == tab
-
-                Button {
-                    onSelect(tab)
-                } label: {
-                    VStack(spacing: 5) {
-                        icon(for: tab)
-                            .frame(height: 23)
-
-                        Text(tab.title)
-                            .font(.system(size: 10, weight: .semibold))
-                            .lineLimit(1)
-                    }
-                    .foregroundStyle(isSelected ? Color(red: 0.035, green: 0.075, blue: 0.10) : Color.white.opacity(0.62))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .background {
-                        if isSelected {
-                            RoundedRectangle(cornerRadius: 17, style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [accent, accent.opacity(0.78)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                                .shadow(color: accent.opacity(0.24), radius: 12, y: 4)
-                        }
-                    }
-                    .contentShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+                tabButton(tab)
             }
         }
         .padding(7)
+        .frame(height: 70)
         .background {
-            Capsule()
+            RoundedRectangle(cornerRadius: 25, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    Capsule()
-                        .fill(Color(red: 0.045, green: 0.065, blue: 0.11).opacity(0.82))
+                    RoundedRectangle(cornerRadius: 25, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color(red: 0.10, green: 0.15, blue: 0.23).opacity(0.96),
+                                    Color(red: 0.035, green: 0.055, blue: 0.10).opacity(0.98)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
                 }
         }
         .overlay {
-            Capsule()
-                .strokeBorder(Color.white.opacity(0.11), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 25, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.20), Color.white.opacity(0.045)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
         }
-        .shadow(color: .black.opacity(0.38), radius: 22, y: 8)
-        .padding(.horizontal, 22)
-        .padding(.top, 8)
-        .padding(.bottom, 7)
+        .shadow(color: .black.opacity(0.42), radius: 24, y: 10)
+        .padding(.horizontal, 19)
+        .padding(.top, 9)
+        .padding(.bottom, 5)
     }
 
-    @ViewBuilder
-    private func icon(for tab: NFRootView.Tab) -> some View {
+    private func tabButton(_ tab: NFRootView.Tab) -> some View {
         let isSelected = selected == tab
 
+        return Button {
+            onSelect(tab)
+        } label: {
+            VStack(spacing: 5) {
+                ZStack {
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [accent, accent.opacity(0.72)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .matchedGeometryEffect(id: "wero-active-tab", in: selectionAnimation)
+                            .shadow(color: accent.opacity(0.25), radius: 10, y: 3)
+                    }
+
+                    Image(systemName: symbol(for: tab, selected: isSelected))
+                        .font(.system(size: 18, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(isSelected ? Color(red: 0.025, green: 0.075, blue: 0.09) : Color.white.opacity(0.68))
+                        .frame(width: 48, height: 34)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .frame(height: 34)
+
+                Text(tab.title)
+                    .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                    .foregroundStyle(isSelected ? .white : Color.white.opacity(0.58))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tab.title)
+        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+    }
+
+    private func symbol(for tab: NFRootView.Tab, selected: Bool) -> String {
         switch tab {
         case .home:
-            Image(systemName: isSelected ? "house.fill" : "house")
-                .font(.system(size: 19, weight: .semibold))
+            return selected ? "house.fill" : "house"
         case .newHot:
-            Image(systemName: isSelected ? "safari.fill" : "safari")
-                .font(.system(size: 19, weight: .semibold))
+            return selected ? "sparkles" : "safari"
         case .my:
-            NFProfileAvatar(size: 23, isSelected: isSelected)
+            return selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
     }
 }
