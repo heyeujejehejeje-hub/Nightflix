@@ -10,9 +10,9 @@ enum WatchType: String, Codable, CaseIterable, Identifiable, Hashable {
     var displayName: String {
         switch self {
         case .movie:
-            return "Movie"
+            return "Película"
         case .tv:
-            return "TV Series"
+            return "Serie"
         }
     }
 }
@@ -57,7 +57,7 @@ struct WatchItem: Identifiable, Codable, Equatable, Hashable {
     var subtitle: String {
         switch type {
         case .movie:
-            return "Watched \(dateWatched.formatted(date: .abbreviated, time: .shortened))"
+            return "Visto \(dateWatched.formatted(date: .abbreviated, time: .shortened))"
         case .tv:
             let seasonText = season.map(String.init) ?? "-"
             let episodeText = episode.map(String.init) ?? "-"
