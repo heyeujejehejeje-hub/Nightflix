@@ -318,7 +318,7 @@ struct NFWatchAvailability: Decodable {
         var seen = Set<Int>()
         let providers = groups
             .flatMap { $0 ?? [] }
-            .compactMap(\\.value)
+            .compactMap(\.value)
             .filter { seen.insert($0.id).inserted }
             .sorted { ($0.displayPriority ?? 999) < ($1.displayPriority ?? 999) }
         return NFWatchAvailability(link: value?.link, providers: providers)
@@ -489,7 +489,7 @@ enum NFCatalogService {
     static func watchAvailability(type: WatchType, id: Int, region: String = "US") async throws -> NFWatchAvailability {
         let payload = try await service.fetchObject(
             NFWatchProviderPayload.self,
-            path: "/3/(type.tmdbPath)/(id)/watch/providers"
+            path: "/3/\\(type.tmdbPath)/\\(id)/watch/providers"
         )
         return NFWatchAvailability.make(from: payload, region: region)
     }
