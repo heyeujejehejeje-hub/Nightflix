@@ -15,7 +15,7 @@ struct NFRootView: View {
         var title: String {
             switch self {
             case .home: return "Home"
-            case .newHot: return "New & Hot"
+            case .newHot: return "Explore"
             case .my: return "My WERO"
             }
         }
@@ -203,43 +203,64 @@ private struct NFTabBar: View {
     let selected: NFRootView.Tab
     let onSelect: (NFRootView.Tab) -> Void
 
+    @Environment(\\.nightflixAccent) private var accent
+
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 5) {
             ForEach(NFRootView.Tab.allCases) { tab in
+                let isSelected = selected == tab
+
                 Button {
                     onSelect(tab)
                 } label: {
-                    VStack(spacing: 4) {
+                    VStack(spacing: 5) {
                         icon(for: tab)
-                            .frame(height: 26)
+                            .frame(height: 23)
 
                         Text(tab.title)
-                            .font(.system(size: 10.5, weight: .medium))
+                            .font(.system(size: 10, weight: .semibold))
                             .lineLimit(1)
                     }
-                    .foregroundStyle(selected == tab ? Color.white : Color(white: 0.55))
+                    .foregroundStyle(isSelected ? Color(red: 0.035, green: 0.075, blue: 0.10) : Color.white.opacity(0.62))
                     .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
+                    .padding(.vertical, 9)
+                    .background {
+                        if isSelected {
+                            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [accent, accent.opacity(0.78)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .shadow(color: accent.opacity(0.24), radius: 12, y: 4)
+                        }
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(selected == tab ? [.isSelected, .isButton] : .isButton)
+                .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .padding(.top, 8)
-        .padding(.bottom, 4)
+        .padding(7)
         .background {
-            ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Color(red: 0.035, green: 0.055, blue: 0.095).opacity(0.9)
-            }
-            .ignoresSafeArea(edges: .bottom)
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    Capsule()
+                        .fill(Color(red: 0.045, green: 0.065, blue: 0.11).opacity(0.82))
+                }
         }
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color(red: 0.40, green: 0.78, blue: 0.88).opacity(0.22))
-                .frame(height: 0.5)
+        .overlay {
+            Capsule()
+                .strokeBorder(Color.white.opacity(0.11), lineWidth: 1)
         }
+        .shadow(color: .black.opacity(0.38), radius: 22, y: 8)
+        .padding(.horizontal, 22)
+        .padding(.top, 8)
+        .padding(.bottom, 7)
     }
 
     @ViewBuilder
@@ -249,12 +270,12 @@ private struct NFTabBar: View {
         switch tab {
         case .home:
             Image(systemName: isSelected ? "house.fill" : "house")
-                .font(.system(size: 21, weight: .regular))
+                .font(.system(size: 19, weight: .semibold))
         case .newHot:
-            Image(systemName: isSelected ? "play.rectangle.on.rectangle.fill" : "play.rectangle.on.rectangle")
-                .font(.system(size: 20, weight: .regular))
+            Image(systemName: isSelected ? "safari.fill" : "safari")
+                .font(.system(size: 19, weight: .semibold))
         case .my:
-            NFProfileAvatar(size: 24, isSelected: isSelected)
+            NFProfileAvatar(size: 23, isSelected: isSelected)
         }
     }
 }
