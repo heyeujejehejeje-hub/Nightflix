@@ -133,6 +133,13 @@ struct NFTitlePage: View {
 
     private static let coordinateSpace = "nf-title-page"
 
+    /// Legal availability lookup for the US storefront; JustWatch lists licensed services.
+    private var legalAvailabilityURL: URL? {
+        var components = URLComponents(string: "https://www.justwatch.com/us/search")
+        components?.queryItems = [URLQueryItem(name: "q", value: facts.title)]
+        return components?.url
+    }
+
     private var facts: NFTitleFacts {
         NFTitleFacts(item: item, payload: model.payload)
     }
@@ -302,6 +309,37 @@ struct NFTitlePage: View {
 
             playButtons
                 .padding(.top, 14)
+
+            if let legalAvailabilityURL {
+                Link(destination: legalAvailabilityURL) {
+                    HStack(spacing: 9) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                        Text("Dónde verla legalmente")
+                            .font(.system(size: 14, weight: .semibold))
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.system(size: 12, weight: .bold))
+                    }
+                    .foregroundStyle(NF.textPrimary)
+                    .padding(.horizontal, 14)
+                    .frame(height: 46)
+                    .background(
+                        LinearGradient(
+                            colors: [NF.surfaceRaised, NF.surface],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
+                            .strokeBorder(NF.hairline, lineWidth: 1)
+                    }
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 10)
+            }
 
             if let resume = app.resumeState(for: item), resume.hasProgress {
                 resumeProgress(resume)
