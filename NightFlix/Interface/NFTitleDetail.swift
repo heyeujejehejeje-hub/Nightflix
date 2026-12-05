@@ -1,7 +1,7 @@
 import Observation
 import SwiftUI
 
-/// Full-screen title page container. "More Like This" pushes further title pages onto
+/// Full-screen title page container. "Más como esto" pushes further title pages onto
 /// the same stack (swipe back to return); the close button dismisses the whole stack.
 struct NFTitleStack: View {
     let item: MediaItem
@@ -110,9 +110,9 @@ struct NFTitlePage: View {
 
         var title: String {
             switch self {
-            case .episodes: return "Episodes"
-            case .moreLikeThis: return "More Like This"
-            case .trailers: return "Trailers & More"
+            case .episodes: return "Episodios"
+            case .moreLikeThis: return "Más como esto"
+            case .trailers: return "Tráilers y extras"
             }
         }
     }
@@ -212,7 +212,7 @@ struct NFTitlePage: View {
         let backdrop = NF.imageURL(media.backdropPath ?? facts.artwork?.textlessBackdropPath ?? media.posterPath, .backdropLarge)
 
         return Button {
-            playTrailer()
+            playTráiler()
         } label: {
             NFImage(url: backdrop)
                 .frame(width: width, height: height)
@@ -228,7 +228,7 @@ struct NFTitlePage: View {
                         HStack(spacing: 6) {
                             Image(systemName: "play.fill")
                                 .font(.system(size: 10, weight: .bold))
-                            Text("Preview")
+                            Text("Avance")
                                 .font(.system(size: 12, weight: .semibold))
                         }
                         .foregroundStyle(.white)
@@ -360,9 +360,9 @@ struct NFTitlePage: View {
 
             if facts.trailer != nil {
                 Button {
-                    playTrailer()
+                    playTráiler()
                 } label: {
-                    NFSecondaryButtonLabel(title: "Trailer", systemImage: "play.rectangle")
+                    NFSecondaryButtonLabel(title: "Tráiler", systemImage: "play.rectangle")
                 }
                 .buttonStyle(NFPressableStyle(scale: 0.98))
             }
@@ -387,11 +387,11 @@ struct NFTitlePage: View {
         HStack(spacing: 10) {
             Image(systemName: "wifi.exclamationmark")
                 .foregroundStyle(NF.textSecondary)
-            Text("Some details didn't load.")
+            Text("No se pudieron cargar algunos detalles.")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(NF.textSecondary)
             Spacer()
-            Button("Retry") {
+            Button("Reintentar") {
                 Task { await model.reload(item, preferredSeason: app.resumeState(for: item)?.season) }
             }
             .font(.system(size: 13, weight: .bold))
@@ -451,7 +451,7 @@ struct NFTitlePage: View {
                 HapticManager.shared.success()
                 myList.toggle(MyListItem(media))
             } label: {
-                NFIconActionLabel(title: "My List", systemImage: isInMyList ? "checkmark" : "plus")
+                NFIconActionLabel(title: "Mi lista", systemImage: isInMyList ? "checkmark" : "plus")
             }
 
             Button {
@@ -465,8 +465,8 @@ struct NFTitlePage: View {
             }
 
             if let url = item.tmdbWebURL {
-                ShareLink(item: url, subject: Text(facts.title), message: Text("Watch \(facts.title) on Nightflix")) {
-                    NFIconActionLabel(title: "Share", systemImage: "paperplane")
+                CompartirLink(item: url, subject: Text(facts.title), message: Text("Watch \(facts.title) on Nightflix")) {
+                    NFIconActionLabel(title: "Compartir", systemImage: "paperplane")
                 }
             }
 
@@ -540,7 +540,7 @@ struct NFTitlePage: View {
         }
     }
 
-    // MARK: Episodes
+    // MARK: Episodios
 
     @ViewBuilder
     private var episodesSection: some View {
@@ -578,7 +578,7 @@ struct NFTitlePage: View {
         if let season = model.selectedSeason {
             if let episodes = model.episodesBySeason[season] {
                 if episodes.isEmpty {
-                    Text("No episodes listed yet.")
+                    Text("Todavía no hay episodios disponibles.")
                         .font(.system(size: 13))
                         .foregroundStyle(NF.textTertiary)
                 } else {
@@ -589,7 +589,7 @@ struct NFTitlePage: View {
                     }
                 }
             } else if model.failedSeasons.contains(season) {
-                Button("Couldn't load episodes. Tap to retry.") {
+                Button("No se pudieron cargar los episodios. Toca para reintentar.") {
                     Task { await model.selectSeason(season, seriesId: item.id) }
                 }
                 .font(.system(size: 13, weight: .medium))
@@ -699,7 +699,7 @@ struct NFTitlePage: View {
         }
     }
 
-    // MARK: More Like This / Trailers
+    // MARK: Más como esto / Tráilers
 
     @ViewBuilder
     private func moreLikeThisGrid(width: CGFloat) -> some View {
@@ -712,7 +712,7 @@ struct NFTitlePage: View {
                 NFPosterRowSkeleton(width: columnWidth, count: 3)
                     .padding(.horizontal, -NF.gutter)
             } else {
-                Text("No similar titles yet.")
+                Text("Todavía no hay títulos similares.")
                     .font(.system(size: 13))
                     .foregroundStyle(NF.textTertiary)
             }
@@ -831,7 +831,7 @@ struct NFTitlePage: View {
         app.play(watchItem, router: router)
     }
 
-    private func playTrailer() {
+    private func playTráiler() {
         guard let video = facts.trailer else { return }
         open(video)
     }
