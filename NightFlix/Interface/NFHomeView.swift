@@ -155,7 +155,7 @@ struct NFHomeView: View {
                 }
 
                 NFChip(
-                    title: feed.category?.name ?? "Categories",
+                    title: feed.category?.name ?? "Categorías",
                     trailingSystemImage: "chevron.down",
                     isSelected: feed.category != nil
                 ) {
