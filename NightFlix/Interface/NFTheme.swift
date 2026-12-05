@@ -85,12 +85,12 @@ enum NF {
     /// TMDB's stable genre catalogue (movie + TV) so list responses can show names
     /// without an extra request.
     static let genreNames: [Int: String] = [
-        28: "Action", 12: "Adventure", 16: "Animation", 35: "Comedy", 80: "Crime",
-        99: "Documentary", 18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History",
-        27: "Horror", 10402: "Music", 9648: "Mystery", 10749: "Romance", 878: "Sci-Fi",
-        10770: "TV Movie", 53: "Thriller", 10752: "War", 37: "Western",
-        10759: "Action & Adventure", 10762: "Kids", 10763: "News", 10764: "Reality",
-        10765: "Sci-Fi & Fantasy", 10766: "Soap", 10767: "Talk", 10768: "War & Politics"
+        28: "Acción", 12: "Aventura", 16: "Animación", 35: "Comedia", 80: "Crimen",
+        99: "Documentales", 18: "Drama", 10751: "Familia", 14: "Fantasía", 36: "Historia",
+        27: "Terror", 10402: "Música", 9648: "Misterio", 10749: "Romance", 878: "Ciencia ficción",
+        10770: "Película de TV", 53: "Suspenso", 10752: "Bélica", 37: "Western",
+        10759: "Acción y aventura", 10762: "Infantil", 10763: "Noticias", 10764: "Reality",
+        10765: "Ciencia ficción y fantasía", 10766: "Telenovela", 10767: "Debate", 10768: "Guerra y política"
     ]
 
     /// Genres that read like broadcast TV rather than titles you'd stream.
@@ -116,10 +116,10 @@ enum NF {
 
     static func runtimeText(minutes: Int?) -> String? {
         guard let minutes, minutes > 0 else { return nil }
-        if minutes < 60 { return "\(minutes)m" }
+        if minutes < 60 { return "\(minutes) min" }
         let hours = minutes / 60
         let rest = minutes % 60
-        return rest == 0 ? "\(hours)h" : "\(hours)h \(rest)m"
+        return rest == 0 ? "\(hours) h" : "\(hours) h \(rest) min"
     }
 
     static func remainingText(seconds: Double) -> String {
@@ -130,7 +130,7 @@ enum NF {
     static func compactDuration(seconds: Double) -> String {
         let minutes = max(Int((seconds / 60).rounded()), 1)
         if minutes < 60 { return "\(minutes)m" }
-        return "\(minutes / 60)h \(minutes % 60)m"
+        return "\(minutes / 60) h \(minutes % 60) min"
     }
 
     private static let isoDayFormatter: DateFormatter = {
