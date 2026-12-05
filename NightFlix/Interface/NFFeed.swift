@@ -10,9 +10,9 @@ enum NFBrowseScope: String, Hashable, CaseIterable {
 
     var label: String {
         switch self {
-        case .all: return "All"
+        case .all: return "Todo"
         case .series: return "Series"
-        case .films: return "Films"
+        case .films: return "Películas"
         }
     }
 }
@@ -34,26 +34,26 @@ struct NFCategory: Identifiable, Hashable {
     }
 
     static let catalog: [NFCategory] = [
-        NFCategory(id: "action", name: "Action", movieGenres: "28", tvGenres: "10759"),
-        NFCategory(id: "adventure", name: "Adventure", movieGenres: "12", tvGenres: "10759"),
-        NFCategory(id: "animation", name: "Animation", movieGenres: "16", tvGenres: "16"),
-        NFCategory(id: "comedy", name: "Comedy", movieGenres: "35", tvGenres: "35"),
-        NFCategory(id: "crime", name: "Crime", movieGenres: "80", tvGenres: "80"),
-        NFCategory(id: "documentary", name: "Documentaries", movieGenres: "99", tvGenres: "99"),
+        NFCategory(id: "action", name: "Acción", movieGenres: "28", tvGenres: "10759"),
+        NFCategory(id: "adventure", name: "Aventura", movieGenres: "12", tvGenres: "10759"),
+        NFCategory(id: "animation", name: "Animación", movieGenres: "16", tvGenres: "16"),
+        NFCategory(id: "comedy", name: "Comedia", movieGenres: "35", tvGenres: "35"),
+        NFCategory(id: "crime", name: "Crimen", movieGenres: "80", tvGenres: "80"),
+        NFCategory(id: "documentary", name: "Documentales", movieGenres: "99", tvGenres: "99"),
         NFCategory(id: "drama", name: "Drama", movieGenres: "18", tvGenres: "18"),
-        NFCategory(id: "family", name: "Family", movieGenres: "10751", tvGenres: "10751"),
-        NFCategory(id: "fantasy", name: "Fantasy", movieGenres: "14", tvGenres: "10765"),
-        NFCategory(id: "history", name: "History", movieGenres: "36", tvGenres: nil),
-        NFCategory(id: "horror", name: "Horror", movieGenres: "27", tvGenres: nil),
-        NFCategory(id: "kids", name: "Kids", movieGenres: "10751|16", tvGenres: "10762"),
-        NFCategory(id: "music", name: "Music", movieGenres: "10402", tvGenres: nil),
-        NFCategory(id: "mystery", name: "Mystery", movieGenres: "9648", tvGenres: "9648"),
+        NFCategory(id: "family", name: "Familia", movieGenres: "10751", tvGenres: "10751"),
+        NFCategory(id: "fantasy", name: "Fantasía", movieGenres: "14", tvGenres: "10765"),
+        NFCategory(id: "history", name: "Historia", movieGenres: "36", tvGenres: nil),
+        NFCategory(id: "horror", name: "Terror", movieGenres: "27", tvGenres: nil),
+        NFCategory(id: "kids", name: "Infantil", movieGenres: "10751|16", tvGenres: "10762"),
+        NFCategory(id: "music", name: "Música", movieGenres: "10402", tvGenres: nil),
+        NFCategory(id: "mystery", name: "Misterio", movieGenres: "9648", tvGenres: "9648"),
         NFCategory(id: "reality", name: "Reality", movieGenres: nil, tvGenres: "10764"),
         NFCategory(id: "romance", name: "Romance", movieGenres: "10749", tvGenres: nil),
-        NFCategory(id: "scifi", name: "Sci-Fi", movieGenres: "878", tvGenres: "10765"),
-        NFCategory(id: "thriller", name: "Thrillers", movieGenres: "53", tvGenres: "80|9648"),
-        NFCategory(id: "war", name: "War", movieGenres: "10752", tvGenres: "10768"),
-        NFCategory(id: "western", name: "Westerns", movieGenres: "37", tvGenres: "37")
+        NFCategory(id: "scifi", name: "Ciencia ficción", movieGenres: "878", tvGenres: "10765"),
+        NFCategory(id: "thriller", name: "Suspenso", movieGenres: "53", tvGenres: "80|9648"),
+        NFCategory(id: "war", name: "Bélicas", movieGenres: "10752", tvGenres: "10768"),
+        NFCategory(id: "western", name: "Western", movieGenres: "37", tvGenres: "37")
     ]
 }
 
@@ -131,55 +131,55 @@ enum NFRowCatalog {
     private static var allRows: [NFRow] {
         [
             NFRow(id: "continue", title: "Continue Watching", style: .continueWatching),
-            NFRow(id: "trending-all", title: "Trending Now", sources: [NFSource(path: "/3/trending/all/week")]),
-            NFRow(id: "top10-tv", title: "Top 10 Series Today", style: .top10,
+            NFRow(id: "trending-all", title: "En tendencia", sources: [NFSource(path: "/3/trending/all/week")]),
+            NFRow(id: "top10-tv", title: "Top 10 series de hoy", style: .top10,
                   sources: [NFSource(path: "/3/trending/tv/day", type: .tv)], rankListName: "Series Today"),
-            NFRow(id: "now-playing", title: "New Releases",
+            NFRow(id: "now-playing", title: "Estrenos",
                   sources: [NFSource(path: "/3/movie/now_playing", type: .movie)]),
-            NFRow(id: "my-list", title: "My List", style: .myList),
-            NFRow(id: "popular-mixed", title: "Popular on Nightflix", sources: [
+            NFRow(id: "my-list", title: "Mi lista", style: .myList),
+            NFRow(id: "popular-mixed", title: "Popular en WERO", sources: [
                 NFSource(path: "/3/movie/popular", type: .movie),
                 .discover(.tv, genres: nil, extra: ["vote_count.gte": "200"])
             ]),
-            NFRow(id: "top10-movie", title: "Top 10 Films Today", style: .top10,
+            NFRow(id: "top10-movie", title: "Top 10 películas de hoy", style: .top10,
                   sources: [NFSource(path: "/3/trending/movie/day", type: .movie)], rankListName: "Films Today"),
-            NFRow(id: "on-the-air", title: "New Episodes",
+            NFRow(id: "on-the-air", title: "Nuevos episodios",
                   sources: [NFSource(path: "/3/tv/on_the_air", type: .tv)]),
-            NFRow(id: "mix-action", title: "Action & Adventure", sources: [
+            NFRow(id: "mix-action", title: "Acción y aventura", sources: [
                 .discover(.movie, genres: "28|12", extra: ["vote_count.gte": "400"]),
                 .discover(.tv, genres: "10759", extra: ["vote_count.gte": "150"])
             ]),
-            NFRow(id: "mix-comedy", title: "Comedies", sources: [
+            NFRow(id: "mix-comedy", title: "Comedias", sources: [
                 .discover(.movie, genres: "35", extra: ["vote_count.gte": "400"]),
                 .discover(.tv, genres: "35", extra: ["vote_count.gte": "150"])
             ]),
-            NFRow(id: "mix-scifi", title: "Sci-Fi & Fantasy", sources: [
+            NFRow(id: "mix-scifi", title: "Ciencia ficción y fantasía", sources: [
                 .discover(.movie, genres: "878|14", extra: ["vote_count.gte": "400"]),
                 .discover(.tv, genres: "10765", extra: ["vote_count.gte": "150"])
             ]),
-            NFRow(id: "mix-crime", title: "Crime & Thrillers", sources: [
+            NFRow(id: "mix-crime", title: "Crimen y suspenso", sources: [
                 .discover(.movie, genres: "80|53", extra: ["vote_count.gte": "400"]),
                 .discover(.tv, genres: "80", extra: ["vote_count.gte": "150"])
             ]),
-            NFRow(id: "mix-animation", title: "Animation", sources: [
+            NFRow(id: "mix-animation", title: "Animación", sources: [
                 .discover(.movie, genres: "16", extra: ["vote_count.gte": "300"]),
                 .discover(.tv, genres: "16", extra: ["vote_count.gte": "150"])
             ]),
-            NFRow(id: "movie-horror", title: "Horror Films", sources: [
+            NFRow(id: "movie-horror", title: "Terror", sources: [
                 .discover(.movie, genres: "27", extra: ["vote_count.gte": "300"])
             ]),
-            NFRow(id: "mix-docs", title: "Documentaries", sources: [
+            NFRow(id: "mix-docs", title: "Documentales", sources: [
                 .discover(.movie, genres: "99", extra: ["vote_count.gte": "100"]),
                 .discover(.tv, genres: "99", extra: ["vote_count.gte": "40"])
             ]),
-            NFRow(id: "movie-romance", title: "Romantic Films", sources: [
+            NFRow(id: "movie-romance", title: "Romance", sources: [
                 .discover(.movie, genres: "10749", extra: ["vote_count.gte": "300"])
             ]),
-            NFRow(id: "mix-family", title: "Family Night", sources: [
+            NFRow(id: "mix-family", title: "Para toda la familia", sources: [
                 .discover(.movie, genres: "10751", extra: ["vote_count.gte": "300"]),
                 .discover(.tv, genres: "10751", extra: ["vote_count.gte": "80"])
             ]),
-            NFRow(id: "acclaimed-mixed", title: "Critically Acclaimed", sources: [
+            NFRow(id: "acclaimed-mixed", title: "Aclamadas por la crítica", sources: [
                 NFSource(path: "/3/movie/top_rated", type: .movie),
                 NFSource(path: "/3/tv/top_rated", type: .tv)
             ])
@@ -189,13 +189,13 @@ enum NFRowCatalog {
     private static var seriesRows: [NFRow] {
         var rows = [
             NFRow(id: "continue", title: "Continue Watching", style: .continueWatching),
-            NFRow(id: "trending-tv", title: "Trending Series",
+            NFRow(id: "trending-tv", title: "Series en tendencia",
                   sources: [NFSource(path: "/3/trending/tv/week", type: .tv)]),
-            NFRow(id: "top10-tv", title: "Top 10 Series Today", style: .top10,
+            NFRow(id: "top10-tv", title: "Top 10 series de hoy", style: .top10,
                   sources: [NFSource(path: "/3/trending/tv/day", type: .tv)], rankListName: "Series Today"),
-            NFRow(id: "on-the-air", title: "New Episodes",
+            NFRow(id: "on-the-air", title: "Nuevos episodios",
                   sources: [NFSource(path: "/3/tv/on_the_air", type: .tv)]),
-            NFRow(id: "popular-tv", title: "Popular Series",
+            NFRow(id: "popular-tv", title: "Series populares",
                   sources: [.discover(.tv, genres: nil, extra: ["vote_count.gte": "200"])])
         ]
 
@@ -216,22 +216,22 @@ enum NFRowCatalog {
             NFRow(id: id, title: title, sources: [.discover(.tv, genres: genre, extra: ["vote_count.gte": "60"])])
         }
 
-        rows.append(NFRow(id: "acclaimed-tv", title: "Binge-Worthy Series",
+        rows.append(NFRow(id: "acclaimed-tv", title: "Series para maratonear",
                           sources: [NFSource(path: "/3/tv/top_rated", type: .tv)]))
-        rows.insert(NFRow(id: "my-list", title: "My List", style: .myList), at: 4)
+        rows.insert(NFRow(id: "my-list", title: "Mi lista", style: .myList), at: 4)
         return rows
     }
 
     private static var filmRows: [NFRow] {
         var rows = [
             NFRow(id: "continue", title: "Continue Watching", style: .continueWatching),
-            NFRow(id: "trending-movie", title: "Trending Films",
+            NFRow(id: "trending-movie", title: "Películas en tendencia",
                   sources: [NFSource(path: "/3/trending/movie/week", type: .movie)]),
-            NFRow(id: "top10-movie", title: "Top 10 Films Today", style: .top10,
+            NFRow(id: "top10-movie", title: "Top 10 películas de hoy", style: .top10,
                   sources: [NFSource(path: "/3/trending/movie/day", type: .movie)], rankListName: "Films Today"),
-            NFRow(id: "now-playing", title: "New Releases",
+            NFRow(id: "now-playing", title: "Estrenos",
                   sources: [NFSource(path: "/3/movie/now_playing", type: .movie)]),
-            NFRow(id: "popular-movie", title: "Popular Films",
+            NFRow(id: "popular-movie", title: "Películas populares",
                   sources: [NFSource(path: "/3/movie/popular", type: .movie)])
         ]
 
@@ -254,9 +254,9 @@ enum NFRowCatalog {
             NFRow(id: id, title: title, sources: [.discover(.movie, genres: genre, extra: ["vote_count.gte": "300"])])
         }
 
-        rows.append(NFRow(id: "acclaimed-movie", title: "Critically Acclaimed Films",
+        rows.append(NFRow(id: "acclaimed-movie", title: "Películas aclamadas por la crítica",
                           sources: [NFSource(path: "/3/movie/top_rated", type: .movie)]))
-        rows.insert(NFRow(id: "my-list", title: "My List", style: .myList), at: 4)
+        rows.insert(NFRow(id: "my-list", title: "Mi lista", style: .myList), at: 4)
         return rows
     }
 
@@ -295,7 +295,7 @@ enum NFRowCatalog {
                 movieSort: "vote_average.desc", tvSort: "vote_average.desc",
                 movieExtra: ["vote_count.gte": "1500"], tvExtra: ["vote_count.gte": "400"]
             )),
-            NFRow(id: "\(prefix)-gems", title: "Hidden Gems", sources: sources(
+            NFRow(id: "\(prefix)-gems", title: "Joyas ocultas", sources: sources(
                 movieSort: "vote_average.desc", tvSort: "vote_average.desc",
                 movieExtra: ["vote_count.gte": "150", "vote_count.lte": "1200"],
                 tvExtra: ["vote_count.gte": "60", "vote_count.lte": "400"]
