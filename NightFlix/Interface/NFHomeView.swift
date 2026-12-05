@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Home: a translucent header (wordmark, search, filter chips) over an ambient-tinted
-/// hero card, followed by lazily loaded rails — Continue Watching, Top 10s, My List,
+/// hero card, followed by lazily loaded rails — Continue Watching, Top 10s, Mi lista,
 /// genre rails and "Because You Watched" recommendations.
 struct NFHomeView: View {
     let scrollToTopToken: Int
@@ -94,7 +94,7 @@ struct NFHomeView: View {
                 Spacer()
 
                 Button {
-                    router.openSearch()
+                    router.openBuscar()
                 } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 21, weight: .medium))
@@ -103,7 +103,7 @@ struct NFHomeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Search")
+                .accessibilityLabel("Buscar")
             }
             .padding(.leading, NF.gutter)
             .padding(.trailing, 8)
@@ -145,7 +145,7 @@ struct NFHomeView: View {
                     NFChip(title: "Series") {
                         select(scope: .series)
                     }
-                    NFChip(title: "Films") {
+                    NFChip(title: "Películas") {
                         select(scope: .films)
                     }
                 } else {
@@ -240,13 +240,13 @@ struct NFHomeView: View {
             .transition(.opacity)
         } else if feed.heroFailed {
             VStack(spacing: 12) {
-                Text("We couldn't load the featured title.")
+                Text("No pudimos cargar el título destacado.")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(NF.textSecondary)
                 Button {
                     Task { await feed.loadHero() }
                 } label: {
-                    Text("Try Again")
+                    Text("Intentar de nuevo")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.black)
                         .padding(.horizontal, 18)
@@ -304,7 +304,7 @@ struct NFHomeView: View {
                     Button {
                         Task { await feed.retry(row) }
                     } label: {
-                        Label("Couldn't load this row. Tap to retry.", systemImage: "arrow.clockwise")
+                        Label("No se pudo cargar. Toca para reintentar.", systemImage: "arrow.clockwise")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(NF.textSecondary)
                             .padding(.horizontal, NF.gutter)
@@ -424,7 +424,7 @@ struct NFHomeView: View {
         app.play(item, router: router)
     }
 
-    // MARK: My List
+    // MARK: Mi lista
 
     @ViewBuilder
     private func myListRow(_ row: NFRow, width: CGFloat) -> some View {
@@ -455,7 +455,7 @@ struct NFHomeView: View {
 // MARK: - Hero card
 
 /// The marquee: textless key art (when TMDB has it) with the title logo, genre tags and
-/// Play / My List. Tapping the art opens the quick preview.
+/// Play / Mi lista. Tapping the art opens the quick preview.
 struct NFHeroCard: View {
     let item: MediaItem
     let artwork: NFArtwork?
@@ -552,7 +552,7 @@ struct NFHeroCard: View {
                     myList.toggle(MyListItem(item))
                 } label: {
                     NFSecondaryButtonLabel(
-                        title: "My List",
+                        title: "Mi lista",
                         systemImage: isInMyList ? "checkmark" : "plus",
                         height: 40
                     )
