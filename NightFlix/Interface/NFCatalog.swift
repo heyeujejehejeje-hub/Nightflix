@@ -314,13 +314,33 @@ struct NFWatchAvailability: Decodable {
 
     static func make(from payload: NFWatchProviderPayload, region: String) -> NFWatchAvailability {
         let value = payload.results?[region]
-        let groups = [value?.flatrate, value?.free, value?.ads, value?.rent, value?.buy]
+        var candidates: [NFWatchProvider] = []
+        if let values = value?.flatrate {
+            candidates.append(contentsOf: values.compactMap { $0.value })
+        }
+        if let values = value?.free {
+            candidates.append(contentsOf: values.compactMap { $0.value })
+        }
+        if let values = value?.ads {
+            candidates.append(contentsOf: values.compactMap { $0.value })
+        }
+        if let values = value?.rent {
+            candidates.append(contentsOf: values.compactMap { $0.value })
+        }
+        if let values = value?.buy {
+            candidates.append(contentsOf: values.compactMap { $0.value })
+        }
+
         var seen = Set<Int>()
-        let providers = groups
-            .flatMap { $0 ?? [] }
-            .compactMap(\.value)
-            .filter { seen.insert($0.id).inserted }
-            .sorted { ($0.displayPriority ?? 999) < ($1.displayPriority ?? 999) }
+        var providers: [NFWatchProvider] = []
+        for provider in candidates {
+            if seen.insert(provider.id).inserted {
+                providers.append(provider)
+            }
+        }
+        providers.sort {
+            ($0.displayPriority ?? 999) < ($1.displayPriority ?? 999)
+        }
         return NFWatchAvailability(link: value?.link, providers: providers)
     }
 }
