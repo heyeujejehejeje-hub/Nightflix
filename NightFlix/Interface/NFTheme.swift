@@ -321,8 +321,6 @@ struct NFRoundIconButton: View {
 /// The WERO wordmark used in the home header.
 struct NFWordmark: View {
     var size: CGFloat = 27
-    @Environment(\.nightflixAccent) private var accent
-
     var body: some View {
         Text("WERO")
             .font(.system(size: size, weight: .black, design: .rounded))
