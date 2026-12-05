@@ -150,6 +150,122 @@ struct NFTitlePage: View {
         NFTitleFacts(item: item, payload: model.payload)
     }
 
+    private var justWatchURL: URL? {
+        var components = URLComponents(string: "https://www.justwatch.com/us/search")
+        components?.queryItems = [URLQueryItem(name: "q", value: facts.title)]
+        return components?.url
+    }
+
+    private var watchmodeURL: URL? {
+        var components = URLComponents(string: "https://www.watchmode.com/search/")
+        components?.queryItems = [URLQueryItem(name: "q", value: facts.title)]
+        return components?.url
+    }
+
+    private var availabilitySection: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack {
+                Text("Dónde verla")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(NF.textPrimary)
+                Spacer()
+                Text("ESTADOS UNIDOS")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .tracking(1)
+                    .foregroundStyle(NF.textSecondary)
+            }
+
+            if model.isLoadingAvailability {
+                HStack(spacing: 9) {
+                    ProgressView().tint(NF.textSecondary)
+                    Text("Buscando plataformas…")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(NF.textSecondary)
+                }
+                .padding(.vertical, 5)
+            } else if let availability = model.watchAvailability, !availability.providers.isEmpty {
+                Text("Servicios que reportan disponibilidad para este título")
+                    .font(.system(size: 12))
+                    .foregroundStyle(NF.textSecondary)
+
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
+                    ForEach(availability.providers) { provider in
+                        HStack(spacing: 9) {
+                            if let path = provider.logoPath,
+                               let url = URL(string: "https://image.tmdb.org/t/p/w92\\(path)") {
+                                AsyncImage(url: url) { image in
+                                    image.resizable().scaledToFit()
+                                } placeholder: {
+                                    RoundedRectangle(cornerRadius: 7).fill(NF.surfaceRaised)
+                                }
+                                .frame(width: 30, height: 30)
+                                .clipShape(RoundedRectangle(cornerRadius: 7))
+                            }
+                            Text(provider.providerName)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(NF.textPrimary)
+                                .lineLimit(2)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(9)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(NF.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(NF.hairline, lineWidth: 1)
+                        }
+                    }
+                }
+
+                if let link = availability.link {
+                    providerLink("Ver opciones y precios", destination: link, symbol: "arrow.up.right")
+                }
+            } else {
+                Text("TMDB no muestra plataformas para este título en Estados Unidos. Comprueba las otras guías.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(NF.textSecondary)
+            }
+
+            HStack(spacing: 8) {
+                if let justWatchURL {
+                    providerLink("JustWatch", destination: justWatchURL, symbol: "arrow.up.right")
+                }
+                if let watchmodeURL {
+                    providerLink("Watchmode", destination: watchmodeURL, symbol: "arrow.up.right")
+                }
+            }
+        }
+        .padding(14)
+        .background(
+            LinearGradient(
+                colors: [NF.surfaceRaised.opacity(0.95), NF.surface],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 17, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                .strokeBorder(NF.hairline, lineWidth: 1)
+        }
+    }
+
+    private func providerLink(_ title: String, destination: URL, symbol: String) -> some View {
+        Link(destination: destination) {
+            HStack(spacing: 6) {
+                Text(title)
+                    .font(.system(size: 11, weight: .semibold))
+                Image(systemName: symbol)
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .foregroundStyle(NF.textPrimary)
+            .padding(.horizontal, 10)
+            .frame(height: 32)
+            .background(NF.surfaceRaised, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
     /// The title as a list item, upgraded with the payload's artwork once loaded.
     private var media: MediaItem {
         guard let payload = model.payload else { return item }
@@ -316,36 +432,9 @@ struct NFTitlePage: View {
             playButtons
                 .padding(.top, 14)
 
-            if let legalAvailabilityURL {
-                Link(destination: legalAvailabilityURL) {
-                    HStack(spacing: 9) {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 15, weight: .semibold))
-                        Text("Dónde verla legalmente")
-                            .font(.system(size: 14, weight: .semibold))
-                        Spacer()
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 12, weight: .bold))
-                    }
-                    .foregroundStyle(NF.textPrimary)
-                    .padding(.horizontal, 14)
-                    .frame(height: 46)
-                    .background(
-                        LinearGradient(
-                            colors: [NF.surfaceRaised, NF.surface],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
-                            .strokeBorder(NF.hairline, lineWidth: 1)
-                    }
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 10)
-            }
+            availabilitySection
+                .padding(.top, 14)
+
 
             if let resume = app.resumeState(for: item), resume.hasProgress {
                 resumeProgress(resume)
