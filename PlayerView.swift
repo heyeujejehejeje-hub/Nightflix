@@ -18,7 +18,7 @@ struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.nightflixAccent) private var accent
 
-    @State private var isLoading = true
+    @State private var isCargando = true
     @State private var errorMessage: String?
     @State private var isSourceUnavailable = false
     @State private var reloadToken = 0
@@ -35,13 +35,13 @@ struct PlayerView: View {
             WebView(
                 url: item.generatedURL,
                 reloadToken: reloadToken,
-                isLoading: $isLoading,
+                isCargando: $isCargando,
                 errorMessage: $errorMessage,
                 onMessage: handle
             )
             .ignoresSafeArea(edges: .bottom)
 
-            if isLoading && errorMessage == nil && !isSourceUnavailable {
+            if isCargando && errorMessage == nil && !isSourceUnavailable {
                 loadingView
                     .transition(.opacity)
             }
@@ -50,17 +50,17 @@ struct PlayerView: View {
 
             if let errorMessage {
                 failureCard(
-                    title: "The player didn't load",
+                    title: "No se pudo abrir el reproductor",
                     message: errorMessage
                 )
             } else if isSourceUnavailable {
                 failureCard(
-                    title: "Not available right now",
-                    message: "None of the player's servers could stream this title. Try again in a little while or pick another title."
+                    title: "No disponible por ahora",
+                    message: "Ninguno de los servidores disponibles pudo reproducir este título. Inténtalo más tarde o elige otro."
                 )
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: isLoading)
+        .animation(.easeInOut(duration: 0.25), value: isCargando)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .toolbar(.hidden, for: .navigationBar)
@@ -113,7 +113,7 @@ struct PlayerView: View {
                             .shadow(color: .black.opacity(0.6), radius: 6)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Close player")
+                    .accessibilityLabel("Cerrar reproductor")
                 }
             }
             .padding(.horizontal, 8)
@@ -159,11 +159,11 @@ struct PlayerView: View {
         }
     }
 
-    // MARK: - Loading / failure
+    // MARK: - Cargando / failure
 
     private var loadingView: some View {
         VStack(spacing: 18) {
-            NFLoadingRing(color: accent)
+            NFCargandoRing(color: accent)
                 .frame(width: 46, height: 46)
 
             Text(item.title)
@@ -201,7 +201,7 @@ struct PlayerView: View {
                     Button {
                         close()
                     } label: {
-                        Text("Close")
+                        Text("Cerrar")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
@@ -213,7 +213,7 @@ struct PlayerView: View {
                     Button {
                         retry()
                     } label: {
-                        Label("Try Again", systemImage: "arrow.clockwise")
+                        Label("Intentar de nuevo", systemImage: "arrow.clockwise")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
@@ -234,7 +234,7 @@ struct PlayerView: View {
         HapticManager.shared.lightImpact()
         isSourceUnavailable = false
         errorMessage = nil
-        isLoading = true
+        isCargando = true
         reloadToken += 1
     }
 
@@ -318,7 +318,7 @@ struct PlayerView: View {
 }
 
 /// A thin spinning ring in the accent colour, used while the player boots.
-struct NFLoadingRing: View {
+struct NFCargandoRing: View {
     var color: Color
     var lineWidth: CGFloat = 4
 
@@ -331,7 +331,7 @@ struct NFLoadingRing: View {
             .rotationEffect(.degrees(isSpinning ? 360 : 0))
             .animation(.linear(duration: 0.9).repeatForever(autoreverses: false), value: isSpinning)
             .onAppear { isSpinning = true }
-            .accessibilityLabel("Loading")
+            .accessibilityLabel("Cargando")
     }
 }
 
