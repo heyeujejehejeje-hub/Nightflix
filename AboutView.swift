@@ -423,7 +423,7 @@ struct SettingsView: View {
             HapticManager.shared.selection()
         })
         .accessibilityLabel("TMDB API Key")
-        .accessibilityHint("Opens a page to set a custom TMDB API key.")
+        .accessibilityHint("Abre una pantalla para configurar una clave API de TMDB personalizada.")
     }
 
     private var updatesSection: some View {
