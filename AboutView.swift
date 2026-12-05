@@ -23,13 +23,13 @@ struct AboutView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
                             VStack(spacing: 14) {
-                                externalLink(title: "GitHub", subtitle: "Source code and releases", systemImage: "chevron.left.forwardslash.chevron.right", url: "https://github.com/FrizzleM")
+                                externalLink(title: "GitHub", subtitle: "Código fuente y versiones", systemImage: "chevron.left.forwardslash.chevron.right", url: "https://github.com/FrizzleM")
                                     .nightflixEntrance(isVisible: entranceVisible, delay: 0.29, yOffset: 12, animationsEnabled: aboutAnimationsEnabled)
                                 externalLink(title: "YouTube", subtitle: "@frizzleofficial", systemImage: "play.rectangle.fill", url: "https://www.youtube.com/@frizzleofficial")
                                     .nightflixEntrance(isVisible: entranceVisible, delay: 0.35, yOffset: 12, animationsEnabled: aboutAnimationsEnabled)
-                                externalLink(title: "Ko-fi", subtitle: "Support development", systemImage: "cup.and.saucer.fill", url: "https://ko-fi.com/frizzlem")
+                                externalLink(title: "Ko-fi", subtitle: "Apoya el desarrollo", systemImage: "cup.and.saucer.fill", url: "https://ko-fi.com/frizzlem")
                                     .nightflixEntrance(isVisible: entranceVisible, delay: 0.41, yOffset: 12, animationsEnabled: aboutAnimationsEnabled)
-                                externalLink(title: "Join my Discord", subtitle: "Chat with the community", systemImage: "bubble.left.and.bubble.right.fill", url: "https://discord.gg/sjBcHXhS4")
+                                externalLink(title: "Únete a Discord", subtitle: "Habla con la comunidad", systemImage: "bubble.left.and.bubble.right.fill", url: "https://discord.gg/sjBcHXhS4")
                                     .nightflixEntrance(isVisible: entranceVisible, delay: 0.47, yOffset: 12, animationsEnabled: aboutAnimationsEnabled)
                                 settingsLink
                                     .nightflixEntrance(isVisible: entranceVisible, delay: 0.53, yOffset: 12, animationsEnabled: aboutAnimationsEnabled)
@@ -72,7 +72,7 @@ struct AboutView: View {
             return "Version \(version)"
         }
 
-        return "Version Unavailable"
+        return "Versión no disponible"
     }
 
     private var appVersionFooter: some View {
@@ -196,11 +196,11 @@ struct AboutView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Settings")
+                    Text("Ajustes")
                         .font(.title3.weight(.black))
                         .foregroundStyle(NightFlixStyle.primaryTextColor)
 
-                    Text("Accent colour, haptics, data")
+                    Text("Color, vibración y datos")
                         .font(.subheadline)
                         .foregroundStyle(NightFlixStyle.textColor(darkOpacity: 0.5))
                         .lineLimit(1)
@@ -268,34 +268,34 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .navigationTitle("Settings")
+        .navigationTitle("Ajustes")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .onAppear {
             refreshCacheSize()
         }
-        .alert("Delete watch history?", isPresented: $isShowingDeleteHistoryConfirmation) {
-            Button("Cancel", role: .cancel) { }
-            Button("Delete History", role: .destructive) {
+         .alert("¿Eliminar el historial de reproducción?", isPresented: $isShowingDeleteHistoryConfirmation) {
+            Button("Cancelar", role: .cancel) { }
+            Button("Eliminar historial", role: .destructive) {
                 deleteHistory()
             }
         } message: {
-            Text("This will remove Continue Watching and saved watch history from this device.")
+            Text("Esto eliminará Seguir viendo y el historial guardado de este dispositivo.")
         }
-        .alert("Delete cache?", isPresented: $isShowingDeleteCacheConfirmation) {
-            Button("Cancel", role: .cancel) { }
-            Button("Delete Cache", role: .destructive) {
+         .alert("¿Eliminar la caché?", isPresented: $isShowingDeleteCacheConfirmation) {
+            Button("Cancelar", role: .cancel) { }
+            Button("Eliminar caché", role: .destructive) {
                 deleteCache()
             }
         } message: {
-            Text("This will remove cached TMDB data from this device. It will be downloaded again when needed.")
+            Text("Esto eliminará los datos de TMDB guardados en este dispositivo. Se descargarán de nuevo cuando hagan falta.")
         }
         .tint(NightFlixStyle.accentColor)
     }
 
     private var hapticsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Toggle("Haptic Feedback", isOn: hapticsBinding)
+            Toggle("Respuesta háptica", isOn: hapticsBinding)
                 .font(.headline)
                 .foregroundStyle(NightFlixStyle.primaryTextColor)
                 .tint(NightFlixStyle.accentColor)
@@ -310,7 +310,7 @@ struct SettingsView: View {
 
     private var accentColorSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Accent Color")
+            Text("Color de acento")
                 .font(.headline)
                 .foregroundStyle(NightFlixStyle.primaryTextColor)
 
@@ -330,7 +330,7 @@ struct SettingsView: View {
                 HStack(spacing: 10) {
                     Image(systemName: isUsingCustomAccent ? "checkmark.circle.fill" : "eyedropper.halffull")
                         .foregroundStyle(isUsingCustomAccent ? NightFlixStyle.accentColor : NightFlixStyle.secondaryTextColor)
-                    Text("Custom color")
+                    Text("Color personalizado")
                         .foregroundStyle(NightFlixStyle.primaryTextColor)
                 }
                 .font(.headline)
@@ -399,7 +399,7 @@ struct SettingsView: View {
                     .foregroundStyle(NightFlixStyle.accentColor)
                     .frame(width: 24)
 
-                Text("TMDB API Key")
+                Text("Clave API de TMDB")
                     .font(.headline)
                     .foregroundStyle(NightFlixStyle.primaryTextColor)
 
@@ -428,11 +428,11 @@ struct SettingsView: View {
 
     private var updatesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Updates")
+            Text("Actualizaciones")
                 .font(.headline)
                 .foregroundStyle(NightFlixStyle.primaryTextColor)
 
-            Toggle("Automatic update checks", isOn: automaticUpdateChecksBinding)
+            Toggle("Buscar actualizaciones automáticamente", isOn: automaticUpdateChecksBinding)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(NightFlixStyle.primaryTextColor)
                 .tint(NightFlixStyle.accentColor)
@@ -480,9 +480,9 @@ struct SettingsView: View {
             isShowingDeleteHistoryConfirmation = true
         } label: {
             settingsOutlineButtonLabel(
-                title: "Delete History",
+                title: "Eliminar historial",
                 systemImage: "trash.fill",
-                accessibilityHint: "Deletes Continue Watching and saved watch history from this device."
+                accessibilityHint: "Elimina Seguir viendo y el historial guardado de este dispositivo."
             )
         }
         .buttonStyle(.plain)
@@ -497,9 +497,9 @@ struct SettingsView: View {
             isShowingDeleteCacheConfirmation = true
         } label: {
             settingsOutlineButtonLabel(
-                title: "Delete Cache (\(cacheSizeText))",
+                title: "Eliminar caché (\(cacheSizeText))",
                 systemImage: "trash.fill",
-                accessibilityHint: "Deletes cached TMDB data from this device."
+                accessibilityHint: "Elimina los datos de TMDB guardados en este dispositivo."
             )
         }
         .buttonStyle(.plain)
@@ -583,7 +583,7 @@ struct TMDBAPIKeyView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .navigationTitle("TMDB API Key")
+        .navigationTitle("Clave API de TMDB")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .tint(NightFlixStyle.accentColor)
@@ -594,7 +594,7 @@ struct TMDBAPIKeyView: View {
 
     private var keyCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Nightflix includes a built-in TMDB Read Access Token. Paste your own (v4 auth) if the default ever stops working — it applies to new requests.")
+            Text("WERO incluye un token de acceso de lectura de TMDB. Puedes pegar el tuyo (autenticación v4) si el predeterminado deja de funcionar; se usará en las nuevas solicitudes.")
                 .font(.footnote)
                 .foregroundStyle(NightFlixStyle.secondaryTextColor)
                 .fixedSize(horizontal: false, vertical: true)
@@ -602,12 +602,12 @@ struct TMDBAPIKeyView: View {
             HStack(spacing: 8) {
                 Image(systemName: settings.isUsingCustomTMDBCredential ? "key.fill" : "checkmark.seal.fill")
                     .foregroundStyle(settings.isUsingCustomTMDBCredential ? NightFlixStyle.accentColor : NightFlixStyle.secondaryTextColor)
-                Text(settings.isUsingCustomTMDBCredential ? "Using your custom key" : "Using the default key")
+                Text(settings.isUsingCustomTMDBCredential ? "Usando tu clave personalizada" : "Usando la clave predeterminada")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(NightFlixStyle.primaryTextColor)
             }
 
-            TextField("Paste TMDB Read Access Token", text: $tmdbKeyInput, axis: .vertical)
+            TextField("Pega el token de acceso de lectura de TMDB", text: $tmdbKeyInput, axis: .vertical)
                 .lineLimit(1...5)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -624,7 +624,7 @@ struct TMDBAPIKeyView: View {
             Button {
                 saveTMDBKey()
             } label: {
-                Text("Save API Key")
+                Text("Guardar clave API")
                     .font(.headline.weight(.bold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -637,9 +637,9 @@ struct TMDBAPIKeyView: View {
                 restoreDefaultTMDBKey()
             } label: {
                 settingsOutlineButtonLabel(
-                    title: "Restore Default API Key",
+                    title: "Restaurar clave API predeterminada",
                     systemImage: "arrow.counterclockwise",
-                    accessibilityHint: "Removes your custom token and reverts to the built-in default key."
+                    accessibilityHint: "Elimina tu token personalizado y vuelve a usar la clave predeterminada."
                 )
             }
             .buttonStyle(.plain)
@@ -665,7 +665,7 @@ struct TMDBAPIKeyView: View {
 
         guard NightFlixUserConfiguration.isValidTMDBReadAccessToken(trimmed) else {
             HapticManager.shared.error()
-            tmdbKeyError = "That doesn't look like a valid TMDB Read Access Token."
+            tmdbKeyError = "Ese token de acceso de lectura de TMDB no parece válido."
             return
         }
 
@@ -700,7 +700,7 @@ struct ShutdownCountdownOverlay: View {
             VStack(spacing: 14) {
                 powerIcon
 
-                Text("Nightflix will close")
+                Text("WERO se cerrará")
                     .font(.title3.weight(.black))
                     .foregroundStyle(.white)
 
@@ -716,7 +716,7 @@ struct ShutdownCountdownOverlay: View {
                     )
                     .shadow(color: NightFlixStyle.accentColor.opacity(0.35), radius: 18)
 
-                Text("Reopen the app from your Home Screen.")
+                Text("Vuelve a abrir la aplicación desde tu pantalla de inicio.")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.72))
                     .multilineTextAlignment(.center)
