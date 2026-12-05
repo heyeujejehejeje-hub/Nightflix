@@ -179,7 +179,7 @@ struct NFHomeView: View {
         let model = feed
         let scope = model.scope
         let categories = NFCategory.catalog.filter { $0.supports(scope) }
-        let homeTitle = scope == .all ? "Home" : "All \(scope.label)"
+        let homeTitle = scope == .all ? "Inicio" : "Todo: \(scope.label)"
 
         app.picker = NFPickerRequest(
             options: [NFPickerOption(id: "home", title: homeTitle)]
@@ -564,8 +564,8 @@ struct NFHeroCard: View {
     }
 
     private var playTitle: String {
-        guard let resume = app.resumeState(for: item), resume.hasProgress else { return "Play" }
-        return "Resume"
+        guard let resume = app.resumeState(for: item), resume.hasProgress else { return "Reproducir" }
+        return "Continuar"
     }
 
     private var isInMyList: Bool {
