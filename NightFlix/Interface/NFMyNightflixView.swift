@@ -61,7 +61,7 @@ struct NFMyNightflixView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text("My Nightflix")
+            Text("My WERO")
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
 
