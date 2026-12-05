@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "My Nightflix": the personal tab — progress, My List, rated titles, reminders and
+/// "My WERO": the personal tab — progress, My List, rated titles, reminders and
 /// recently watched, plus the entry point to Settings.
 struct NFMyNightflixView: View {
     let scrollToTopToken: Int
@@ -100,7 +100,7 @@ struct NFMyNightflixView: View {
             NFProfileAvatar(size: 72)
 
             VStack(spacing: 4) {
-                Text("Your Nightflix")
+                Text("Your WERO")
                     .font(.system(size: 19, weight: .bold))
                     .foregroundStyle(.white)
 
@@ -255,7 +255,7 @@ struct NFMyNightflixView: View {
                 HStack(spacing: 12) {
                     NFImage(url: entry.posterURL ?? NF.imageURL(entry.posterPath, .poster))
                         .frame(width: 52, height: 78)
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(entry.title)
@@ -351,7 +351,7 @@ struct NFMyNightflixView: View {
             }
             .foregroundStyle(.white)
             .padding(14)
-            .background(NF.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(NF.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(NFPressableStyle(scale: 0.99))
@@ -491,9 +491,10 @@ struct NFProfileAvatar: View {
             )
             .frame(width: size, height: size)
             .overlay {
-                Image(systemName: "face.smiling.inverse")
-                    .font(.system(size: size * 0.56, weight: .regular))
+                Text("W")
+                    .font(.system(size: size * 0.52, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: size * 0.16, style: .continuous)
