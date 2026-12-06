@@ -2,20 +2,20 @@ import Foundation
 import SwiftUI
 import Combine
 
-enum MARLONSupabaseConfig {
+enum WEROSupabaseConfig {
     static var url: URL? {
-        guard let value = Bundle.main.object(forInfoDictionaryKey: "MARLONSupabaseURL") as? String,
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "WEROSupabaseURL") as? String,
               !value.isEmpty, !value.contains("YOUR_PROJECT") else { return nil }
         return URL(string: value)
     }
     static var anonKey: String? {
-        guard let value = Bundle.main.object(forInfoDictionaryKey: "MARLONSupabaseAnonKey") as? String,
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "WEROSupabaseAnonKey") as? String,
               !value.isEmpty, !value.contains("YOUR_ANON") else { return nil }
         return value
     }
 }
 
-struct MARLONProfile: Decodable, Identifiable {
+struct WEROProfile: Decodable, Identifiable {
     let id: UUID
     var username: String?
     var coins: Int
@@ -28,7 +28,7 @@ struct MARLONProfile: Decodable, Identifiable {
     }
 }
 
-struct MARLONChatMessage: Decodable, Identifiable {
+struct WEROChatMessage: Decodable, Identifiable {
     let id: UUID
     let userID: UUID
     let username: String?
@@ -41,7 +41,7 @@ struct MARLONChatMessage: Decodable, Identifiable {
     }
 }
 
-struct MARLONCommunityPost: Decodable, Identifiable {
+struct WEROCommunityPost: Decodable, Identifiable {
     let id: UUID
     let userID: UUID
     let username: String?
@@ -55,12 +55,12 @@ struct MARLONCommunityPost: Decodable, Identifiable {
 }
 
 @MainActor
-final class MARLONAccountStore: ObservableObject {
-    @Published private(set) var profile: MARLONProfile?
-    @Published private(set) var posts: [MARLONCommunityPost] = []
-    @Published private(set) var chatMessages: [MARLONChatMessage] = []
+final class WEROAccountStore: ObservableObject {
+    @Published private(set) var profile: WEROProfile?
+    @Published private(set) var posts: [WEROCommunityPost] = []
+    @Published private(set) var chatMessages: [WEROChatMessage] = []
     @Published var chatDraft = ""
-    @Published private(set) var adminProfiles: [MARLONProfile] = []
+    @Published private(set) var adminProfiles: [WEROProfile] = []
     @Published private(set) var isLoading = false
     @Published private(set) var message: String?
     @Published private(set) var isAuthenticated = false
@@ -82,15 +82,15 @@ final class MARLONAccountStore: ObservableObject {
         if isAuthenticated { Task { await refreshAccount() } }
     }
 
-    private var configured: Bool { MARLONSupabaseConfig.url != nil && MARLONSupabaseConfig.anonKey != nil }
+    private var configured: Bool { WEROSupabaseConfig.url != nil && WEROSupabaseConfig.anonKey != nil }
     var isAdmin: Bool { profile?.role == "admin" }
 
     func signIn() async { await authenticate(path: "token?grant_type=password", signUp: false) }
     func signUp() async { await authenticate(path: "signup", signUp: true) }
 
     private func authenticate(path: String, signUp: Bool) async {
-        guard let base = MARLONSupabaseConfig.url, let key = MARLONSupabaseConfig.anonKey else {
-            message = "Configura MARLONSupabaseURL y MARLONSupabaseAnonKey en Info.plist."
+        guard let base = WEROSupabaseConfig.url, let key = WEROSupabaseConfig.anonKey else {
+            message = "Configura WEROSupabaseURL y WEROSupabaseAnonKey en Info.plist."
             return
         }
         guard email.contains("@"), password.count >= 6 else {
@@ -102,7 +102,7 @@ final class MARLONAccountStore: ObservableObject {
         do {
             var payload: [String: Any] = ["email": email, "password": password]
             if signUp { payload["data"] = ["username": username] }
-            guard let endpoint = URL(string: "auth/v1/\(path)", relativeTo: base)?.absoluteURL else { throw MARLONAPIError.notConfigured }
+            guard let endpoint = URL(string: "auth/v1/\(path)", relativeTo: base)?.absoluteURL else { throw WEROAPIError.notConfigured }
             var request = URLRequest(url: endpoint)
             request.httpMethod = "POST"
             request.httpBody = try JSONSerialization.data(withJSONObject: payload)
@@ -127,7 +127,7 @@ final class MARLONAccountStore: ObservableObject {
             let userData = try await get("auth/v1/user")
             let user = try JSONDecoder().decode(AuthUser.self, from: userData)
             let data = try await get("rest/v1/profiles?id=eq.\(user.id.uuidString)&select=id,username,coins,streak,role,last_check_in")
-            profile = try JSONDecoder().decode([MARLONProfile].self, from: data).first
+            profile = try JSONDecoder().decode([WEROProfile].self, from: data).first
             isAuthenticated = true
             await loadCommunity()
             await loadChat()
@@ -151,7 +151,7 @@ final class MARLONAccountStore: ObservableObject {
             let data = try await get("rest/v1/community_posts?select=id,user_id,username,body,created_at&order=created_at.desc&limit=40")
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            posts = try decoder.decode([MARLONCommunityPost].self, from: data)
+            posts = try decoder.decode([WEROCommunityPost].self, from: data)
         } catch { message = error.localizedDescription }
     }
 
@@ -160,7 +160,7 @@ final class MARLONAccountStore: ObservableObject {
             let data = try await get("rest/v1/community_messages?select=id,user_id,username,body,created_at&order=created_at.desc&limit=100")
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            chatMessages = Array(try decoder.decode([MARLONChatMessage].self, from: data).reversed())
+            chatMessages = Array(try decoder.decode([WEROChatMessage].self, from: data).reversed())
         } catch { message = error.localizedDescription }
     }
 
@@ -178,7 +178,7 @@ final class MARLONAccountStore: ObservableObject {
         guard isAdmin else { return }
         do {
             let data = try await get("rest/v1/profiles?select=id,username,coins,streak,role,last_check_in&order=created_at.desc&limit=100")
-            adminProfiles = try JSONDecoder().decode([MARLONProfile].self, from: data)
+            adminProfiles = try JSONDecoder().decode([WEROProfile].self, from: data)
         } catch { message = error.localizedDescription }
     }
 
@@ -219,8 +219,8 @@ final class MARLONAccountStore: ObservableObject {
         try await request(path, method: "POST", body: JSONSerialization.data(withJSONObject: body))
     }
     private func request(_ path: String, method: String, body: Data?) async throws -> Data {
-        guard let base = MARLONSupabaseConfig.url, let key = MARLONSupabaseConfig.anonKey else { throw MARLONAPIError.notConfigured }
-        guard let endpoint = URL(string: path, relativeTo: base)?.absoluteURL else { throw MARLONAPIError.notConfigured }
+        guard let base = WEROSupabaseConfig.url, let key = WEROSupabaseConfig.anonKey else { throw WEROAPIError.notConfigured }
+        guard let endpoint = URL(string: path, relativeTo: base)?.absoluteURL else { throw WEROAPIError.notConfigured }
         var request = URLRequest(url: endpoint)
         request.httpMethod = method
         request.httpBody = body
@@ -233,7 +233,7 @@ final class MARLONAccountStore: ObservableObject {
     }
     private static func validate(_ response: URLResponse, data: Data) throws {
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw MARLONAPIError.server(String(data: data, encoding: .utf8) ?? "Error de servidor")
+            throw WEROAPIError.server(String(data: data, encoding: .utf8) ?? "Error de servidor")
         }
     }
     private struct AuthResponse: Decodable {
@@ -248,7 +248,7 @@ final class MARLONAccountStore: ObservableObject {
     }
 }
 
-private enum MARLONAPIError: LocalizedError {
+private enum WEROAPIError: LocalizedError {
     case notConfigured
     case server(String)
     var errorDescription: String? {
@@ -259,8 +259,8 @@ private enum MARLONAPIError: LocalizedError {
     }
 }
 
-struct MARLONAccountCommunityView: View {
-    @StateObject private var store = MARLONAccountStore()
+struct WEROAccountCommunityView: View {
+    @StateObject private var store = WEROAccountStore()
     @State private var showingSignUp = false
 
     var body: some View {
@@ -300,7 +300,7 @@ struct MARLONAccountCommunityView: View {
                 NFWordmark(size: 31)
                 Spacer()
                 if store.isAuthenticated {
-                    Text("MARLON CLUB").font(.system(size: 10, weight: .black)).tracking(1.6)
+                    Text("WERO CLUB").font(.system(size: 10, weight: .black)).tracking(1.6)
                         .padding(.horizontal, 11).padding(.vertical, 7)
                         .background(.white.opacity(0.08), in: Capsule())
                 }
@@ -308,7 +308,7 @@ struct MARLONAccountCommunityView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(store.isAuthenticated ? "TU MUNDO. TU COMUNIDAD." : "BIENVENIDO A TU COMUNIDAD")
                     .font(.system(size: 10, weight: .black)).tracking(2.2).foregroundStyle(.cyan)
-                Text(store.isAuthenticated ? "Qué bueno verte." : "Todo MARLON empieza aquí.")
+                Text(store.isAuthenticated ? "Qué bueno verte." : "Todo WERO empieza aquí.")
                     .font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(.white)
                 Text(store.isAuthenticated
                      ? "Tu cuenta, tus recompensas y la gente que comparte tus gustos."
@@ -353,7 +353,7 @@ struct MARLONAccountCommunityView: View {
                     .frame(width: 42, height: 42).background(.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(showingSignUp ? "Crear tu cuenta" : "Inicia sesión").font(.title3.bold())
-                    Text(showingSignUp ? "Únete gratis a MARLON" : "Continúa donde lo dejaste")
+                    Text(showingSignUp ? "Únete gratis a WERO" : "Continúa donde lo dejaste")
                         .font(.caption).foregroundStyle(NF.textSecondary)
                 }
             }
@@ -375,14 +375,14 @@ struct MARLONAccountCommunityView: View {
                 HStack {
                     Spacer()
                     if store.isLoading { ProgressView().tint(.black) }
-                    else { Text(showingSignUp ? "Crear cuenta gratis" : "Entrar a MARLON").fontWeight(.bold) }
+                    else { Text(showingSignUp ? "Crear cuenta gratis" : "Entrar a WERO").fontWeight(.bold) }
                     Spacer()
                 }
                 .padding(16).foregroundStyle(.black)
                 .background(LinearGradient(colors: [.cyan, Color(red: 0.35, green: 0.82, blue: 1)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 14))
             }
             .disabled(!configured || store.isLoading)
-            Button(showingSignUp ? "Ya tengo cuenta · Iniciar sesión" : "¿Nuevo en MARLON? Crear cuenta") {
+            Button(showingSignUp ? "Ya tengo cuenta · Iniciar sesión" : "¿Nuevo en WERO? Crear cuenta") {
                 withAnimation(.snappy) { showingSignUp.toggle() }
             }
             .font(.footnote.bold()).foregroundStyle(.cyan).frame(maxWidth: .infinity)
@@ -392,14 +392,14 @@ struct MARLONAccountCommunityView: View {
     }
 
     private var configured: Bool {
-        MARLONSupabaseConfig.url != nil && MARLONSupabaseConfig.anonKey != nil
+        WEROSupabaseConfig.url != nil && WEROSupabaseConfig.anonKey != nil
     }
 
     private var accountCard: some View {
         VStack(alignment: .leading, spacing: 17) {
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("PERFIL MARLON").font(.system(size: 10, weight: .black)).tracking(1.8).foregroundStyle(.cyan)
+                    Text("PERFIL WERO").font(.system(size: 10, weight: .black)).tracking(1.8).foregroundStyle(.cyan)
                     Text(store.profile?.username ?? "Mi cuenta").font(.system(size: 25, weight: .black, design: .rounded))
                     Text(store.isAdmin ? "Cuenta de administrador" : "Miembro de la comunidad")
                         .font(.caption).foregroundStyle(NF.textSecondary)
@@ -465,7 +465,7 @@ struct MARLONAccountCommunityView: View {
                 HStack(spacing: 11) {
                     Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.cyan)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(user.username ?? "Usuario MARLON").font(.subheadline.bold())
+                        Text(user.username ?? "Usuario WERO").font(.subheadline.bold())
                         Text("\(user.coins) monedas · \(user.role)").font(.caption).foregroundStyle(NF.textSecondary)
                     }
                     Spacer()
@@ -484,7 +484,7 @@ struct MARLONAccountCommunityView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Chat MARLON").font(.system(size: 23, weight: .black, design: .rounded))
+                    Text("Chat WERO").font(.system(size: 23, weight: .black, design: .rounded))
                     Text("Habla con la comunidad").font(.caption).foregroundStyle(NF.textSecondary)
                 }
                 Spacer()
@@ -509,7 +509,7 @@ struct MARLONAccountCommunityView: View {
                             Image(systemName: "person.crop.circle.fill").font(.title3).foregroundStyle(.cyan)
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
-                                    Text(item.username ?? "Usuario MARLON").font(.caption.bold()).foregroundStyle(.white)
+                                    Text(item.username ?? "Usuario WERO").font(.caption.bold()).foregroundStyle(.white)
                                     Spacer()
                                     Text(item.createdAt, style: .time).font(.caption2).foregroundStyle(NF.textTertiary)
                                 }
