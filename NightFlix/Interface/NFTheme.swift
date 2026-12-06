@@ -1,21 +1,20 @@
 import SwiftUI
 
-/// MARLON's visual system: deep midnight surfaces, soft contrast, generous rounded geometry,
-/// and a vivid aqua accent for a calm, premium cinema atmosphere.
+/// MARLON Premium: obsidian surfaces, warm champagne details and restrained contrast.
 enum NF {
     // MARK: Palette
 
-    static let canvas = Color(red: 0.027, green: 0.039, blue: 0.075)
+    static let canvas = Color(red: 0.018, green: 0.020, blue: 0.030)
     /// Sheets and raised panels.
-    static let surface = Color(red: 0.055, green: 0.075, blue: 0.125)
+    static let surface = Color(red: 0.055, green: 0.055, blue: 0.070)
     /// Fields, secondary buttons and placeholders.
-    static let surfaceRaised = Color(red: 0.085, green: 0.115, blue: 0.18)
-    static let hairline = Color(red: 0.30, green: 0.39, blue: 0.52).opacity(0.28)
+    static let surfaceRaised = Color(red: 0.095, green: 0.088, blue: 0.075)
+    static let hairline = Color(red: 0.72, green: 0.60, blue: 0.36).opacity(0.24)
 
     static let textPrimary = Color.white
-    static let textSecondary = Color(red: 0.72, green: 0.78, blue: 0.88)
-    static let textTertiary = Color(red: 0.48, green: 0.56, blue: 0.69)
-    static let textMuted = Color(red: 0.34, green: 0.41, blue: 0.53)
+    static let textSecondary = Color(red: 0.78, green: 0.75, blue: 0.68)
+    static let textTertiary = Color(red: 0.55, green: 0.52, blue: 0.45)
+    static let textMuted = Color(red: 0.36, green: 0.33, blue: 0.28)
 
     /// TMDB score tint (Netflix-style "match" green).
     static let positive = Color(red: 0.27, green: 0.83, blue: 0.47)
