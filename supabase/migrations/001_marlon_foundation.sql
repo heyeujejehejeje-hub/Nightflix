@@ -87,6 +87,33 @@ create table if not exists public.marlon_user_inventory (
     primary key (user_id, item_id)
 );
 
+create or replace function public.marlon_handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+    insert into public.marlon_profiles(user_id, username)
+    values (
+        new.id,
+        coalesce(nullif(new.raw_user_meta_data ->> 'name', ''), 'Usuario')
+    )
+    on conflict (user_id) do nothing;
+
+    insert into public.marlon_user_streaks(user_id)
+    values (new.id)
+    on conflict (user_id) do nothing;
+
+    return new;
+end;
+$;
+
+drop trigger if exists on_auth_user_created_marlon on auth.users;
+create trigger on_auth_user_created_marlon
+after insert on auth.users
+for each row execute procedure public.marlon_handle_new_user();
+
 create index if not exists marlon_presence_last_seen_idx on public.marlon_presence(last_seen_at desc);
 create index if not exists marlon_moderation_status_created_idx on public.marlon_moderation_events(status, created_at desc);
 create index if not exists marlon_messages_status_created_idx on public.marlon_community_messages(status, created_at desc);
@@ -141,14 +168,23 @@ create policy "signed in users can read maintenance state"
 on public.marlon_app_settings for select to authenticated
 using (true);
 
-create policy "users manage own presence"
-on public.marlon_presence for all to authenticated
-using (user_id = auth.uid())
-with check (user_id = auth.uid());
+create policy "admins can update maintenance state"
+on public.marlon_app_settings for update to authenticated
+using (public.marlon_is_admin())
+with check (public.marlon_is_admin());
+
+create policy "owner or staff can read presence"
+on public.marlon_presence for select to authenticated
+using (user_id = auth.uid() or public.marlon_is_staff());
 
 create policy "staff can review moderation events"
 on public.marlon_moderation_events for select to authenticated
 using (public.marlon_is_staff());
+
+create policy "staff can update moderation events"
+on public.marlon_moderation_events for update to authenticated
+using (public.marlon_is_staff())
+with check (public.marlon_is_staff());
 
 create policy "users can read published community messages"
 on public.marlon_community_messages for select to authenticated
