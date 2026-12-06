@@ -160,7 +160,7 @@ final class WEROAccountStore: ObservableObject {
             let data = try await get("rest/v1/community_messages?select=id,user_id,username,body,created_at&order=created_at.desc&limit=100")
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            chatMessages = try decoder.decode([WEROChatMessage].self, from: data).reversed()
+            chatMessages = Array(try decoder.decode([WEROChatMessage].self, from: data).reversed())
         } catch { message = error.localizedDescription }
     }
 
