@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - feature/marlon-account-community
+      - feature/wero-account-community
 
 permissions:
   contents: read
