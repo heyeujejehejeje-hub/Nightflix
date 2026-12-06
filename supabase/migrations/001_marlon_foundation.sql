@@ -92,7 +92,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
     insert into public.marlon_profiles(user_id, username)
     values (
