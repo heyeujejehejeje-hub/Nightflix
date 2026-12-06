@@ -234,10 +234,17 @@ struct NFPrimaryButtonLabel: View {
             Text(title)
                 .font(.system(size: 16, weight: .semibold))
         }
-        .foregroundStyle(.black)
+         .foregroundStyle(Color(red: 0.12, green: 0.105, blue: 0.075))
         .frame(maxWidth: .infinity)
         .frame(height: height)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
+        .background(
+            LinearGradient(
+                colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.78, green: 0.63, blue: 0.36)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
+        )
         .contentShape(RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
     }
 }
@@ -259,7 +266,11 @@ struct NFSecondaryButtonLabel: View {
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
         .frame(height: height)
-        .background(Color.white.opacity(0.2), in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
+         .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
+                .strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.25), lineWidth: 0.8)
+        }
         .contentShape(RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
     }
 }
