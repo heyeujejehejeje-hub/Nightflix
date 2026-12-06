@@ -228,81 +228,167 @@ struct WEROAccountCommunityView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Text("TU ESPACIO WERO").font(.system(size: 11, weight: .bold)).tracking(2).foregroundStyle(.cyan)
-                    Text("Cuenta y comunidad").font(.system(size: 29, weight: .black, design: .rounded))
-                    Text("Gana monedas, conserva tu racha y comparte con todos.")
-                        .font(.subheadline).foregroundStyle(NF.textSecondary)
-                }
+            VStack(alignment: .leading, spacing: 20) {
+                header
                 if store.isAuthenticated {
                     accountCard
                     community
                     if store.isAdmin { adminPanel }
-                } else { authCard }
+                } else {
+                    authCard
+                    featureStrip
+                }
                 if let message = store.message {
-                    Text(message).font(.footnote).foregroundStyle(NF.textSecondary)
-                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(NF.surface, in: RoundedRectangle(cornerRadius: 12))
+                    Label(message, systemImage: "info.circle.fill")
+                        .font(.footnote).foregroundStyle(NF.textSecondary)
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 14))
                 }
             }
-            .padding(.horizontal, NF.gutter).padding(.top, 24).padding(.bottom, 30)
+            .padding(.horizontal, NF.gutter).padding(.top, 22).padding(.bottom, 38)
         }
         .background(NF.canvas.ignoresSafeArea())
         .task { await store.refreshAccount() }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                NFWordmark(size: 31)
+                Spacer()
+                if store.isAuthenticated {
+                    Text("WERO CLUB").font(.system(size: 10, weight: .black)).tracking(1.6)
+                        .padding(.horizontal, 11).padding(.vertical, 7)
+                        .background(.white.opacity(0.08), in: Capsule())
+                }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(store.isAuthenticated ? "TU MUNDO. TU COMUNIDAD." : "BIENVENIDO A TU COMUNIDAD")
+                    .font(.system(size: 10, weight: .black)).tracking(2.2).foregroundStyle(.cyan)
+                Text(store.isAuthenticated ? "Qué bueno verte." : "Todo WERO empieza aquí.")
+                    .font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(.white)
+                Text(store.isAuthenticated
+                     ? "Tu cuenta, tus recompensas y la gente que comparte tus gustos."
+                     : "Crea tu perfil, gana monedas y conecta con otros fans.")
+                    .font(.subheadline).foregroundStyle(NF.textSecondary)
+            }
+        }
+        .padding(20)
+        .background {
+            RoundedRectangle(cornerRadius: 23)
+                .fill(LinearGradient(colors: [Color(red: 0.08, green: 0.25, blue: 0.34), NF.surface, NF.surface], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "sparkles").font(.system(size: 76, weight: .ultraLight))
+                        .foregroundStyle(.cyan.opacity(0.14)).padding(16)
+                }
+                .overlay(RoundedRectangle(cornerRadius: 23).stroke(.white.opacity(0.08), lineWidth: 1))
+        }
+    }
+
+    private var featureStrip: some View {
+        HStack(spacing: 10) {
+            feature("gift.fill", "Premios diarios")
+            feature("bitcoinsign.circle.fill", "Monedas")
+            feature("person.3.fill", "Comunidad")
+        }
+    }
+
+    private func feature(_ icon: String, _ title: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon).font(.title3).foregroundStyle(.cyan)
+            Text(title).font(.system(size: 10, weight: .bold)).foregroundStyle(NF.textSecondary).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 15)
+        .background(NF.surface, in: RoundedRectangle(cornerRadius: 15))
+    }
+
     private var authCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label("Entra a WERO", systemImage: "person.crop.circle.fill").font(.title3.bold())
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(spacing: 10) {
+                Image(systemName: showingSignUp ? "person.badge.plus" : "lock.open.fill")
+                    .font(.title3).foregroundStyle(.cyan)
+                    .frame(width: 42, height: 42).background(.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(showingSignUp ? "Crear tu cuenta" : "Inicia sesión").font(.title3.bold())
+                    Text(showingSignUp ? "Únete gratis a WERO" : "Continúa donde lo dejaste")
+                        .font(.caption).foregroundStyle(NF.textSecondary)
+                }
+            }
             if !configured {
-                Label("Falta conectar tu proyecto Supabase.", systemImage: "exclamationmark.triangle.fill")
+                Label("Falta configurar Supabase en la app.", systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote).foregroundStyle(.orange)
-                Text("La integración está preparada; el acceso real se habilita al poner la URL y la clave pública del proyecto.")
-                    .font(.footnote).foregroundStyle(NF.textSecondary)
             }
             if showingSignUp {
                 TextField("Nombre de usuario", text: $store.username).textContentType(.nickname).weroField()
             }
-            TextField("Correo electrónico", text: $store.email).textContentType(.emailAddress)
-                .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().weroField()
-            SecureField("Contraseña", text: $store.password).textContentType(.password).weroField()
+            TextField("Correo electrónico", text: $store.email)
+                .textContentType(.emailAddress).keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().weroField()
+            SecureField("Contraseña", text: $store.password)
+                .textContentType(showingSignUp ? .newPassword : .password).weroField()
             Button {
                 Task { if showingSignUp { await store.signUp() } else { await store.signIn() } }
             } label: {
-                HStack { Spacer(); Text(showingSignUp ? "Crear cuenta" : "Iniciar sesión").fontWeight(.bold); Spacer() }
-                    .padding(15).foregroundStyle(.black).background(.cyan, in: RoundedRectangle(cornerRadius: 13))
-            }.disabled(!configured || store.isLoading)
-            Button(showingSignUp ? "Ya tengo cuenta · Iniciar sesión" : "Crear una cuenta nueva") {
-                showingSignUp.toggle()
-            }.font(.footnote.bold()).foregroundStyle(.cyan)
+                HStack {
+                    Spacer()
+                    if store.isLoading { ProgressView().tint(.black) }
+                    else { Text(showingSignUp ? "Crear cuenta gratis" : "Entrar a WERO").fontWeight(.bold) }
+                    Spacer()
+                }
+                .padding(16).foregroundStyle(.black)
+                .background(LinearGradient(colors: [.cyan, Color(red: 0.35, green: 0.82, blue: 1)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 14))
+            }
+            .disabled(!configured || store.isLoading)
+            Button(showingSignUp ? "Ya tengo cuenta · Iniciar sesión" : "¿Nuevo en WERO? Crear cuenta") {
+                withAnimation(.snappy) { showingSignUp.toggle() }
+            }
+            .font(.footnote.bold()).foregroundStyle(.cyan).frame(maxWidth: .infinity)
         }
-        .padding(18).background(NF.surface, in: RoundedRectangle(cornerRadius: 20))
+        .padding(19).background(NF.surface, in: RoundedRectangle(cornerRadius: 22))
+        .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.07), lineWidth: 1))
     }
 
-    private var configured: Bool { WEROSupabaseConfig.url != nil && WEROSupabaseConfig.anonKey != nil }
+    private var configured: Bool {
+        WEROSupabaseConfig.url != nil && WEROSupabaseConfig.anonKey != nil
+    }
 
     private var accountCard: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: 17) {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(store.profile?.username ?? "Mi cuenta").font(.title2.bold())
-                    Text(store.isAdmin ? "ADMINISTRADOR" : "MIEMBRO WERO")
-                        .font(.caption2.bold()).tracking(1.2).foregroundStyle(.cyan)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("PERFIL WERO").font(.system(size: 10, weight: .black)).tracking(1.8).foregroundStyle(.cyan)
+                    Text(store.profile?.username ?? "Mi cuenta").font(.system(size: 25, weight: .black, design: .rounded))
+                    Text(store.isAdmin ? "Cuenta de administrador" : "Miembro de la comunidad")
+                        .font(.caption).foregroundStyle(NF.textSecondary)
                 }
                 Spacer()
-                Button("Salir", systemImage: "rectangle.portrait.and.arrow.right") { store.signOut() }.labelStyle(.iconOnly)
+                Button { store.signOut() } label: {
+                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                        .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                        .frame(width: 40, height: 40).background(.white.opacity(0.08), in: Circle())
+                }
+                .accessibilityLabel("Cerrar sesión")
             }
-            HStack(spacing: 12) {
+            HStack(spacing: 11) {
                 stat("MONEDAS", "\(store.profile?.coins ?? 0)", "bitcoinsign.circle.fill", .yellow)
                 stat("RACHA", "\(store.profile?.streak ?? 0) días", "flame.fill", .orange)
             }
             Button { Task { await store.claimDailyReward() } } label: {
-                Label("Recompensa diaria · +10 monedas", systemImage: "gift.fill")
-                    .font(.subheadline.bold()).frame(maxWidth: .infinity).padding(15)
-                    .foregroundStyle(.black).background(.cyan, in: RoundedRectangle(cornerRadius: 13))
+                HStack(spacing: 12) {
+                    Image(systemName: "gift.fill").font(.title3)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Recompensa diaria").font(.subheadline.bold())
+                        Text("Entra cada día y gana +10 monedas").font(.caption).opacity(0.78)
+                    }
+                    Spacer()
+                    Image(systemName: "arrow.up.right").font(.caption.bold())
+                }
+                .padding(15).foregroundStyle(.black)
+                .background(LinearGradient(colors: [.cyan, Color(red: 0.38, green: 0.82, blue: 1)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 15))
             }
-        }.padding(18).background(NF.surface, in: RoundedRectangle(cornerRadius: 20))
+        }
+        .padding(18).background(NF.surface, in: RoundedRectangle(cornerRadius: 22))
+        .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.07), lineWidth: 1))
     }
 
     private func stat(_ title: String, _ value: String, _ symbol: String, _ color: Color) -> some View {
@@ -310,61 +396,103 @@ struct WEROAccountCommunityView: View {
             Image(systemName: symbol).font(.title2).foregroundStyle(color)
             Text(value).font(.title2.bold())
             Text(title).font(.caption2.bold()).tracking(1).foregroundStyle(NF.textTertiary)
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
-            .background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+        .background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 14))
     }
 
     private var adminPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("Administración", systemImage: "shield.lefthalf.filled").font(.title3.bold()).foregroundStyle(.cyan)
+                Label("Centro de control", systemImage: "shield.lefthalf.filled")
+                    .font(.title3.bold()).foregroundStyle(.cyan)
                 Spacer()
-                Button("Actualizar") { Task { await store.loadAdminProfiles() } }.font(.caption.bold()).foregroundStyle(.cyan)
+                Button { Task { await store.loadAdminProfiles() } } label: {
+                    Image(systemName: "arrow.clockwise").font(.caption.bold())
+                        .foregroundStyle(.cyan).padding(9).background(.cyan.opacity(0.1), in: Circle())
+                }
             }
-            Text("Usuarios · Ajustes de monedas").font(.caption).foregroundStyle(NF.textTertiary)
+            Text("ADMINISTRACIÓN DE MIEMBROS")
+                .font(.system(size: 9, weight: .black)).tracking(1.5).foregroundStyle(NF.textTertiary)
+            if store.adminProfiles.isEmpty {
+                Text("No hay usuarios para mostrar todavía.")
+                    .font(.footnote).foregroundStyle(NF.textSecondary).padding(.vertical, 8)
+            }
             ForEach(store.adminProfiles) { user in
-                HStack(spacing: 10) {
+                HStack(spacing: 11) {
+                    Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.cyan)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(user.username ?? "Usuario").font(.subheadline.bold())
+                        Text(user.username ?? "Usuario WERO").font(.subheadline.bold())
                         Text("\(user.coins) monedas · \(user.role)").font(.caption).foregroundStyle(NF.textSecondary)
                     }
                     Spacer()
                     Button("+10") { Task { await store.adjustCoins(for: user.id, amount: 10) } }
-                        .buttonStyle(.bordered).tint(.cyan)
+                        .font(.caption.bold()).buttonStyle(.bordered).tint(.cyan)
                     Button("-10") { Task { await store.adjustCoins(for: user.id, amount: -10) } }
-                        .buttonStyle(.bordered).tint(.orange)
+                        .font(.caption.bold()).buttonStyle(.bordered).tint(.orange)
                 }
-                .padding(10).background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 11))
+                .padding(11).background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 13))
             }
         }
-        .padding(16).background(NF.surface, in: RoundedRectangle(cornerRadius: 16))
+        .padding(17).background(NF.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private var community: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Comunidad").font(.title2.bold())
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("La comunidad").font(.system(size: 23, weight: .black, design: .rounded))
+                    Text("Comparte lo que estás viendo").font(.caption).foregroundStyle(NF.textSecondary)
+                }
                 Spacer()
-                Button("Actualizar") { Task { await store.loadCommunity() } }.font(.caption.bold()).foregroundStyle(.cyan)
+                Button { Task { await store.loadCommunity() } } label: {
+                    Image(systemName: "arrow.clockwise").foregroundStyle(.cyan)
+                        .padding(10).background(.cyan.opacity(0.1), in: Circle())
+                }
             }
-            TextField("Comparte algo con WERO…", text: $store.newPost, axis: .vertical)
-                .lineLimit(2...5).weroField()
-            Button { Task { await store.publishPost() } } label: {
-                Label("Publicar", systemImage: "paperplane.fill").font(.subheadline.bold())
-                    .frame(maxWidth: .infinity).padding(12).background(NF.surface, in: RoundedRectangle(cornerRadius: 12))
-            }.foregroundStyle(.cyan)
-            ForEach(store.posts) { post in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(post.username ?? "Usuario WERO").font(.subheadline.bold())
-                        Spacer()
-                        Text(post.createdAt, style: .relative).font(.caption2).foregroundStyle(NF.textTertiary)
+            VStack(alignment: .trailing, spacing: 10) {
+                TextField("¿Qué quieres compartir con WERO?", text: $store.newPost, axis: .vertical)
+                    .lineLimit(3...6).weroField()
+                HStack {
+                    Text("\(store.newPost.count)/1000").font(.caption2).foregroundStyle(NF.textTertiary)
+                    Spacer()
+                    Button { Task { await store.publishPost() } } label: {
+                        Label("Publicar", systemImage: "paperplane.fill")
+                            .font(.caption.bold()).padding(.horizontal, 15).padding(.vertical, 10)
+                            .foregroundStyle(.black).background(.cyan, in: Capsule())
                     }
-                    Text(post.body).font(.subheadline).foregroundStyle(NF.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
-                }.padding(15).background(NF.surface, in: RoundedRectangle(cornerRadius: 15))
+                    .disabled(store.newPost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.newPost.count > 1000)
+                }
             }
             if store.posts.isEmpty {
-                Text("Todavía no hay publicaciones. ¡Sé el primero!").font(.footnote).foregroundStyle(NF.textTertiary)
+                VStack(spacing: 9) {
+                    Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 29)).foregroundStyle(.cyan)
+                    Text("Aún no hay publicaciones").font(.subheadline.bold())
+                    Text("Sé el primero en iniciar la conversación.")
+                        .font(.caption).foregroundStyle(NF.textSecondary)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 28)
+                .background(NF.surface, in: RoundedRectangle(cornerRadius: 17))
+            }
+            ForEach(store.posts) { post in
+                VStack(alignment: .leading, spacing: 11) {
+                    HStack(spacing: 9) {
+                        Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.cyan)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(post.username ?? "Usuario WERO").font(.subheadline.bold())
+                            Text(post.createdAt, style: .relative).font(.caption2).foregroundStyle(NF.textTertiary)
+                        }
+                        Spacer()
+                        Image(systemName: "ellipsis").foregroundStyle(NF.textTertiary)
+                    }
+                    Text(post.body).font(.subheadline).foregroundStyle(NF.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Rectangle().fill(.white.opacity(0.06)).frame(height: 1)
+                    Label("Publicación de la comunidad", systemImage: "heart")
+                        .font(.caption2).foregroundStyle(NF.textTertiary)
+                }
+                .padding(15).background(NF.surface, in: RoundedRectangle(cornerRadius: 17))
+                .overlay(RoundedRectangle(cornerRadius: 17).stroke(.white.opacity(0.06), lineWidth: 1))
             }
         }
     }
