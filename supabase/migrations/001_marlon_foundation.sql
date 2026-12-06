@@ -107,7 +107,7 @@ begin
 
     return new;
 end;
-$;
+$$;
 
 drop trigger if exists on_auth_user_created_marlon on auth.users;
 create trigger on_auth_user_created_marlon
