@@ -72,7 +72,7 @@ Nightflix does not encourage piracy in any form. Users are fully responsible for
 The account/community feature uses Supabase Auth and PostgREST. To activate the real backend:
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/202612050001_wero_account_community.sql` in the Supabase SQL Editor.
+2. Run `supabase/migrations/202612050001_wero_account_community.sql` and then `supabase/migrations/202612060001_wero_live_chat.sql` in the Supabase SQL Editor.
 3. In the Xcode target build settings, replace `WEROSupabaseURL` and `WEROSupabaseAnonKey` with your project's Project URL and publishable/anon key. These are public client values; **never** put a `service_role` key in the app.
 4. Create your account in WERO, then promote your account to admin from the SQL Editor:
 
@@ -82,6 +82,6 @@ set role = 'admin'
 where id = (select id from auth.users where email = 'YOUR_EMAIL');
 ```
 
-Daily rewards are calculated by a database function and are idempotent per UTC day. Coin balances and roles cannot be edited directly by the client. Admin coin changes are checked by the database function. Community posts are tied to the authenticated user.
+Daily rewards are calculated by a database function and are idempotent per UTC day. Coin balances and roles cannot be edited directly by the client. Admin coin changes are checked by the database function. Community posts and shared chat messages are tied to the authenticated user. The WERO chat refreshes messages periodically while the account screen is open.
 
 Until the Supabase URL and public key are configured, the account UI remains in setup mode and sign-in is disabled. Existing catalogue, playback, history and library code is unchanged.
