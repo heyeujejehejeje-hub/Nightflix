@@ -1,21 +1,22 @@
-name: Build unsigned WERO IPA
+name: Build unsigned MARLON IPA
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - marlon-rebrand-admin-foundation
 
 permissions:
   contents: read
 
 concurrency:
-  group: wero-unsigned-ipa-${{ github.ref }}
+  group: marlon-unsigned-ipa-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-unsigned-ipa:
-    name: Build WERO unsigned IPA for KSign
+    name: Build MARLON unsigned IPA for KSign
     runs-on: macos-15
     steps:
       - name: Checkout
@@ -48,12 +49,12 @@ jobs:
           mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/NightFlix.app
           cd build/ipa
-          /usr/bin/zip -r "$GITHUB_WORKSPACE/WERO-unsigned.ipa" Payload
+          /usr/bin/zip -r "$GITHUB_WORKSPACE/MARLON-unsigned.ipa" Payload
 
       - name: Upload unsigned IPA for KSign
         uses: actions/upload-artifact@v4
         with:
-          name: WERO-unsigned-IPA
+          name: MARLON-unsigned-IPA
           path: WERO-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
