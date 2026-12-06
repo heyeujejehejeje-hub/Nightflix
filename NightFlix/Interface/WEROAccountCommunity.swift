@@ -325,7 +325,7 @@ struct WEROAccountCommunityView: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(user.username ?? "Usuario").font(.subheadline.bold())
-                        Text("\\(user.coins) monedas · \\(user.role)").font(.caption).foregroundStyle(NF.textSecondary)
+                        Text("\(user.coins) monedas · \(user.role)").font(.caption).foregroundStyle(NF.textSecondary)
                     }
                     Spacer()
                     Button("+10") { Task { await store.adjustCoins(for: user.id, amount: 10) } }
