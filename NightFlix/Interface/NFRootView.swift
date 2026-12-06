@@ -119,7 +119,7 @@ struct NFRootView: View {
         case .my:
             NFMyNightflixView(scrollToTopToken: token)
         case .community:
-            MARLONAccountCommunityView()
+            WEROAccountCommunityView()
         }
     }
 
