@@ -96,8 +96,17 @@ struct NFMyNightflixView: View {
     }
 
     private var profile: some View {
-        VStack(spacing: 12) {
-            NFProfileAvatar(size: 72)
+        VStack(spacing: 14) {
+            HStack(spacing: 7) {
+                Image(systemName: "sparkle")
+                    .font(.system(size: 9, weight: .bold))
+                Text("TU ESPACIO PERSONAL")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .tracking(2)
+            }
+            .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+
+            NFProfileAvatar(size: 76)
                 .padding(5)
                 .background {
                     Circle()
@@ -110,20 +119,43 @@ struct NFMyNightflixView: View {
                             lineWidth: 1.2
                         )
                 }
-                .shadow(color: Color(red: 0.78, green: 0.63, blue: 0.36).opacity(0.18), radius: 18, y: 5)
+                .shadow(color: Color(red: 0.78, green: 0.63, blue: 0.36).opacity(0.2), radius: 20, y: 6)
 
-            VStack(spacing: 4) {
+            VStack(spacing: 5) {
                 Text("Tu perfil")
-                    .font(.system(size: 19, weight: .bold))
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(.white)
 
                 Text(statsLine)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(NF.textTertiary)
+                    .foregroundStyle(NF.textSecondary)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 10)
+        .padding(.vertical, 22)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [NF.surfaceRaised.opacity(0.92), NF.surface.opacity(0.68), Color.black.opacity(0.18)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.38), NF.hairline, Color.white.opacity(0.035)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.8
+                        )
+                }
+        }
+        .padding(.horizontal, NF.gutter)
+        .padding(.top, 4)
     }
 
     private var statsLine: String {
@@ -364,10 +396,17 @@ struct NFMyNightflixView: View {
             }
             .foregroundStyle(.white)
             .padding(14)
-            .background(NF.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(
+                LinearGradient(
+                    colors: [NF.surfaceRaised, NF.surface],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            )
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(NF.hairline, lineWidth: 0.8)
+                    .strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.22), lineWidth: 0.8)
             }
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
