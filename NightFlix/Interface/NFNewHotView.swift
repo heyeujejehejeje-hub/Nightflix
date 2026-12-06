@@ -140,10 +140,18 @@ struct NFNewHotView: View {
                                 Text(section.title)
                                     .font(.system(size: 14, weight: .semibold))
                             }
-                            .foregroundStyle(activeSection == section ? Color.black : Color.white)
+                             .foregroundStyle(activeSection == section ? Color(red: 0.14, green: 0.12, blue: 0.08) : Color.white)
                             .padding(.horizontal, 14)
                             .frame(height: 34)
-                            .background(activeSection == section ? Color.white : Color.white.opacity(0.12), in: Capsule())
+                            .background(
+                                activeSection == section
+                                    ? LinearGradient(colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.78, green: 0.63, blue: 0.36)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                    : LinearGradient(colors: [Color.white.opacity(0.07), Color.white.opacity(0.025)], startPoint: .top, endPoint: .bottom),
+                                in: Capsule()
+                            )
+                            .overlay {
+                                Capsule().strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(activeSection == section ? 0.45 : 0.20), lineWidth: 0.8)
+                            }
                             .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)

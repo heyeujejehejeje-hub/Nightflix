@@ -161,9 +161,17 @@ private struct NFSearchScreen: View {
                     .accessibilityLabel("Borrar búsqueda")
                 }
             }
-            .padding(.horizontal, 12)
-            .frame(height: 40)
-            .background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .padding(.horizontal, 13)
+            .frame(height: 46)
+            .background(
+                LinearGradient(colors: [NF.surfaceRaised, NF.surface], startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(model.trimmedQuery.isEmpty ? NF.hairline : Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.48), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.18), radius: 12, y: 5)
         }
         .padding(.leading, 6)
         .padding(.trailing, NF.gutter)
@@ -174,12 +182,21 @@ private struct NFSearchScreen: View {
 
     @ViewBuilder
     private var topSearches: some View {
-        Text("Búsquedas populares")
-            .font(.system(size: 20, weight: .bold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, NF.gutter)
-            .padding(.top, 10)
-            .padding(.bottom, 12)
+        VStack(alignment: .leading, spacing: 5) {
+            Text("DESCUBRE MARLON")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(2.2)
+                .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+            Text("Búsquedas populares")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(.white)
+            Text("Historias que todos están viendo")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(NF.textTertiary)
+        }
+        .padding(.horizontal, NF.gutter)
+        .padding(.top, 18)
+        .padding(.bottom, 14)
 
         if model.topSearches.isEmpty {
             ForEach(0..<6, id: \.self) { _ in
@@ -210,7 +227,8 @@ private struct NFSearchScreen: View {
                 HStack(spacing: 12) {
                     NFImage(url: NF.imageURL(item.backdropPath, .still))
                         .frame(width: 140, height: 78)
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(NF.hairline, lineWidth: 1) }
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.displayTitle)
@@ -244,6 +262,9 @@ private struct NFSearchScreen: View {
             .buttonStyle(NFPressableStyle(scale: 0.9))
             .accessibilityLabel("Reproducir \(item.displayTitle)")
         }
+        .padding(9)
+        .background(LinearGradient(colors: [NF.surfaceRaised.opacity(0.72), NF.surface.opacity(0.94)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(NF.hairline, lineWidth: 1) }
         .padding(.horizontal, NF.gutter)
     }
 
@@ -278,12 +299,24 @@ private struct NFSearchScreen: View {
                 )
             }
         } else {
-            Text("Películas y series")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, NF.gutter)
-                .padding(.top, 10)
-                .padding(.bottom, 12)
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("RESULTADOS")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+                    Text("Películas y series")
+                        .font(.system(size: 21, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                Spacer()
+                Text("\\(model.results.count)")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(NF.textSecondary)
+            }
+            .padding(.horizontal, NF.gutter)
+            .padding(.top, 16)
+            .padding(.bottom, 14)
 
             LazyVGrid(columns: columns(width: columnWidth, spacing: spacing), alignment: .leading, spacing: spacing) {
                 ForEach(model.results, id: \.nfKey) { item in
@@ -322,7 +355,10 @@ private struct NFSearchScreen: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 32)
-        .padding(.top, 90)
+        .padding(24)
+        .background(NF.surface.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(NF.hairline, lineWidth: 1) }
+        .padding(.horizontal, 22)
+        .padding(.top, 72)
     }
 }

@@ -111,6 +111,22 @@ struct NFPosterArtwork: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: NF.posterCorner, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: NF.posterCorner, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.34),
+                                Color.white.opacity(0.04),
+                                Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.12)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
+            .shadow(color: .black.opacity(0.24), radius: 9, y: 5)
             .accessibilityHidden(true)
     }
 }
@@ -436,12 +452,17 @@ struct NFChip: View {
                         .font(.system(size: 10, weight: .bold))
                 }
             }
-            .foregroundStyle(.white)
+             .foregroundStyle(isSelected ? Color(red: 0.14, green: 0.12, blue: 0.08) : .white)
             .padding(.horizontal, 13)
             .frame(height: 32)
-            .background(isSelected ? Color.white.opacity(0.22) : Color.clear, in: Capsule())
+            .background(
+                isSelected
+                    ? LinearGradient(colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.78, green: 0.63, blue: 0.36)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    : LinearGradient(colors: [Color.white.opacity(0.055), Color.white.opacity(0.025)], startPoint: .top, endPoint: .bottom),
+                in: Capsule()
+            )
             .overlay {
-                Capsule().strokeBorder(Color.white.opacity(isSelected ? 0 : 0.55), lineWidth: 1)
+                Capsule().strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(isSelected ? 0.5 : 0.22), lineWidth: 0.8)
             }
             .contentShape(Capsule())
         }

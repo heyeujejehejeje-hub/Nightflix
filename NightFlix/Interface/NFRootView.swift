@@ -15,8 +15,8 @@ struct NFRootView: View {
         var title: String {
             switch self {
             case .home: return "Inicio"
-            case .newHot: return "Explorar"
-            case .my: return "Mi WERO"
+            case .newHot: return "Descubrir"
+            case .my: return "Mi espacio"
             }
         }
     }
@@ -200,7 +200,7 @@ struct NFRootView: View {
 
 // MARK: - Tab bar
 
-/// Full-width editorial navigation: deliberately not a floating capsule.
+/// Premium floating navigation with a champagne edge and restrained glow.
 private struct NFTabBar: View {
     let selected: NFRootView.Tab
     let onSelect: (NFRootView.Tab) -> Void
@@ -219,13 +219,14 @@ private struct NFTabBar: View {
                             Image(systemName: symbol(for: tab, selected: active))
                                 .font(.system(size: 20, weight: active ? .bold : .regular))
                                 .symbolRenderingMode(.hierarchical)
-                                .foregroundStyle(active ? accent : Color.white.opacity(0.52))
+                                .foregroundStyle(active ? Color(red: 0.91, green: 0.77, blue: 0.48) : Color.white.opacity(0.48))
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 27)
 
                             Capsule()
-                                .fill(active ? accent : .clear)
-                                .frame(width: active ? 22 : 0, height: 3)
+                                .fill(active ? Color(red: 0.91, green: 0.77, blue: 0.48) : .clear)
+                                .frame(width: active ? 20 : 0, height: 3)
+                                .shadow(color: Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.55), radius: 7)
                                 .offset(y: 8)
                         }
 
@@ -243,38 +244,29 @@ private struct NFTabBar: View {
                 .accessibilityAddTraits(active ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 10)
-        .padding(.bottom, 5)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
         .background {
-            Rectangle()
+            Capsule()
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    Rectangle()
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 0.035, green: 0.055, blue: 0.095).opacity(0.96),
-                                    Color(red: 0.015, green: 0.025, blue: 0.05).opacity(0.99)
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+                    Capsule().fill(LinearGradient(colors: [Color(red: 0.13, green: 0.12, blue: 0.10).opacity(0.98), Color(red: 0.035, green: 0.034, blue: 0.032).opacity(0.99)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 }
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(Color.white.opacity(0.10))
-                        .frame(height: 0.6)
+                .overlay {
+                    Capsule().strokeBorder(LinearGradient(colors: [Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.38), Color.white.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)
                 }
-                .ignoresSafeArea(edges: .bottom)
+                .shadow(color: Color.black.opacity(0.55), radius: 24, y: 10)
+                .shadow(color: Color(red: 0.72, green: 0.54, blue: 0.25).opacity(0.10), radius: 18, y: 0)
         }
+        .padding(.horizontal, 18)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
     }
 
     private func symbol(for tab: NFRootView.Tab, selected: Bool) -> String {
         switch tab {
         case .home: return selected ? "house.fill" : "house"
-        case .newHot: return selected ? "safari.fill" : "safari"
+        case .newHot: return selected ? "sparkles" : "safari"
         case .my: return selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
     }

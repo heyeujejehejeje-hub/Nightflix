@@ -1,21 +1,20 @@
 import SwiftUI
 
-/// WERO's visual system: deep midnight surfaces, soft contrast, generous rounded geometry,
-/// and a vivid aqua accent for a calm, premium cinema atmosphere.
+/// MARLON Premium: obsidian surfaces, warm champagne details and restrained contrast.
 enum NF {
     // MARK: Palette
 
-    static let canvas = Color(red: 0.027, green: 0.039, blue: 0.075)
+    static let canvas = Color(red: 0.018, green: 0.020, blue: 0.030)
     /// Sheets and raised panels.
-    static let surface = Color(red: 0.055, green: 0.075, blue: 0.125)
+    static let surface = Color(red: 0.055, green: 0.055, blue: 0.070)
     /// Fields, secondary buttons and placeholders.
-    static let surfaceRaised = Color(red: 0.085, green: 0.115, blue: 0.18)
-    static let hairline = Color(red: 0.30, green: 0.39, blue: 0.52).opacity(0.28)
+    static let surfaceRaised = Color(red: 0.095, green: 0.088, blue: 0.075)
+    static let hairline = Color(red: 0.72, green: 0.60, blue: 0.36).opacity(0.24)
 
     static let textPrimary = Color.white
-    static let textSecondary = Color(red: 0.72, green: 0.78, blue: 0.88)
-    static let textTertiary = Color(red: 0.48, green: 0.56, blue: 0.69)
-    static let textMuted = Color(red: 0.34, green: 0.41, blue: 0.53)
+    static let textSecondary = Color(red: 0.78, green: 0.75, blue: 0.68)
+    static let textTertiary = Color(red: 0.55, green: 0.52, blue: 0.45)
+    static let textMuted = Color(red: 0.36, green: 0.33, blue: 0.28)
 
     /// TMDB score tint (Netflix-style "match" green).
     static let positive = Color(red: 0.27, green: 0.83, blue: 0.47)
@@ -235,10 +234,17 @@ struct NFPrimaryButtonLabel: View {
             Text(title)
                 .font(.system(size: 16, weight: .semibold))
         }
-        .foregroundStyle(.black)
+         .foregroundStyle(Color(red: 0.12, green: 0.105, blue: 0.075))
         .frame(maxWidth: .infinity)
         .frame(height: height)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
+        .background(
+            LinearGradient(
+                colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.78, green: 0.63, blue: 0.36)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
+        )
         .contentShape(RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
     }
 }
@@ -260,7 +266,11 @@ struct NFSecondaryButtonLabel: View {
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
         .frame(height: height)
-        .background(Color.white.opacity(0.2), in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
+         .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous)
+                .strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.25), lineWidth: 0.8)
+        }
         .contentShape(RoundedRectangle(cornerRadius: NF.buttonCorner, style: .continuous))
     }
 }
@@ -318,18 +328,18 @@ struct NFRoundIconButton: View {
 
 // MARK: - Wordmark
 
-/// The WERO wordmark used in the home header.
+/// The MARLON luminous wordmark used in the home header.
 struct NFWordmark: View {
     var size: CGFloat = 27
     var body: some View {
-        Text("WERO")
+        Text("MARLON")
             .font(.system(size: size, weight: .black, design: .rounded))
             .kerning(-1.1)
-            .foregroundStyle(LinearGradient(colors: [Color(red: 0.40, green: 0.96, blue: 0.86), Color(red: 0.40, green: 0.68, blue: 1.0)], startPoint: .leading, endPoint: .trailing))
-            .shadow(color: Color(red: 0.28, green: 0.88, blue: 0.86).opacity(0.32), radius: 14)
+            .foregroundStyle(LinearGradient(colors: [Color(red: 0.78, green: 0.88, blue: 1.0), Color(red: 0.56, green: 0.62, blue: 1.0), Color(red: 0.78, green: 0.68, blue: 1.0)], startPoint: .leading, endPoint: .trailing))
+            .shadow(color: Color(red: 0.56, green: 0.62, blue: 1.0).opacity(0.48), radius: 14)
             .lineLimit(1)
             .fixedSize()
-            .accessibilityLabel("WERO")
+            .accessibilityLabel("MARLON")
     }
 }
 

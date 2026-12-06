@@ -108,6 +108,13 @@ struct NFHomeView: View {
             .padding(.leading, NF.gutter)
             .padding(.trailing, 8)
             .frame(height: Self.barHeight)
+            .overlay(alignment: .bottomLeading) {
+                Text("CINE · SERIES · EXCLUSIVOS")
+                    .font(.system(size: 8, weight: .bold, design: .rounded))
+                    .tracking(2)
+                    .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.9))
+                    .offset(y: 12)
+            }
 
             chips
                 .frame(height: Self.chipsHeight)
@@ -123,8 +130,18 @@ struct NFHomeView: View {
         }
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.white.opacity(0.06))
-                .frame(height: 0.5)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.42),
+                            Color.white.opacity(0.035),
+                            Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.12)
+                        ],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(height: 0.7)
                 .opacity(headerProgress)
         }
     }
@@ -163,6 +180,7 @@ struct NFHomeView: View {
                 }
             }
             .padding(.horizontal, NF.gutter)
+            .padding(.vertical, 3)
             .animation(.snappy(duration: 0.25), value: feed.scopeKey)
         }
         .scrollIndicators(.hidden)
@@ -249,10 +267,17 @@ struct NFHomeView: View {
                 } label: {
                     Text("Intentar de nuevo")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(Color(red: 0.14, green: 0.12, blue: 0.08))
                         .padding(.horizontal, 18)
                         .frame(height: 36)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: NF.buttonCorner))
+                        .background(
+                            LinearGradient(
+                                colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.78, green: 0.63, blue: 0.36)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            in: RoundedRectangle(cornerRadius: NF.buttonCorner)
+                        )
                 }
                 .buttonStyle(.plain)
             }
@@ -507,12 +532,24 @@ struct NFHeroCard: View {
                 .padding(.bottom, isWide ? 26 : 16)
         }
         .frame(width: size.width, height: size.height)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.96, green: 0.86, blue: 0.64).opacity(0.62),
+                            Color.white.opacity(0.08),
+                            Color(red: 0.72, green: 0.54, blue: 0.25).opacity(0.30)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.9
+                )
         }
-        .shadow(color: .black.opacity(0.55), radius: 24, y: 14)
+        .shadow(color: .black.opacity(0.62), radius: 28, y: 16)
+        .shadow(color: Color(red: 0.72, green: 0.54, blue: 0.25).opacity(0.10), radius: 20, y: 2)
         .task(id: artURL) {
             guard let artURL,
                   let color = await NFImagePipeline.shared.ambientColor(for: artURL) else { return }

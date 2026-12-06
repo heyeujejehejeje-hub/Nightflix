@@ -637,9 +637,9 @@ struct NFTitlePage: View {
                         }
                     } label: {
                         VStack(alignment: .leading, spacing: 10) {
-                            Rectangle()
+                            Capsule()
                                 .fill(activeTab == tab ? accent : Color.clear)
-                                .frame(height: 4)
+                                .frame(height: 3)
 
                             Text(tab.title)
                                 .font(.system(size: 15, weight: .bold))
@@ -692,8 +692,9 @@ struct NFTitlePage: View {
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)
-                    .frame(height: 36)
-                    .background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    .frame(height: 40)
+                    .background(LinearGradient(colors: [NF.surfaceRaised, NF.surface], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(accent.opacity(0.38), lineWidth: 1) }
                 }
                 .buttonStyle(.plain)
             } else if let only = seasons.first {
@@ -776,7 +777,8 @@ struct NFTitlePage: View {
                         }
                     }
                     .frame(width: 132, height: 74)
-                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(accent.opacity(isTracked ? 0.75 : 0.22), lineWidth: isTracked ? 1.4 : 0.8) }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(episode.episodeNumber). \(episode.displayName)")
@@ -802,6 +804,9 @@ struct NFTitlePage: View {
                         .multilineTextAlignment(.leading)
                 }
             }
+            .padding(10)
+            .background(LinearGradient(colors: [NF.surfaceRaised.opacity(0.72), NF.surface.opacity(0.92)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(NF.hairline, lineWidth: 1) }
             .opacity(aired ? 1 : 0.55)
             .contentShape(Rectangle())
         }
