@@ -13,6 +13,35 @@ final class MARLONAccountModel {
         let role: String
     }
 
+    struct StreakSnapshot: Sendable {
+        let currentDays: Int
+        let longestDays: Int
+        let coinBalance: Int64
+    }
+
+    private struct StreakRow: Decodable {
+        let current_days: Int
+        let longest_days: Int
+    }
+
+    private struct CoinEntry: Decodable {
+        let amount: Int64
+    }
+
+    private struct ClaimPayload: Encodable {
+        let p_timezone: String
+    }
+
+    private struct ClaimResponse: Decodable {
+        let claimed: Bool
+        let reason: String
+        let current_days: Int
+        let longest_days: Int
+        let coin_balance: Int64
+        let reward: Int64
+        let penalty: Int64
+    }
+
     enum AccountError: LocalizedError {
         case missingSession
         case invalidProfile
