@@ -7,10 +7,9 @@ not presented as a live backend: no Supabase project has been connected or deplo
 
 1. Create a Supabase project.
 2. Open SQL Editor and run \`migrations/001_marlon_foundation.sql\`.
-3. Configure Auth providers and redirect URLs.
-4. Promote the first administrator manually from the Supabase dashboard by setting
+5. Promote the first administrator manually from the Supabase dashboard by setting
    \`marlon_profiles.role = 'admin'\` for that user's UUID.
-5. Add the project URL and publishable/anon key to the iOS app configuration.
+6. Add the project URL and publishable/anon key to the iOS app configuration.
    The service_role key must remain server-side and must never be pasted into chat or
    shipped in the app.
 
@@ -30,6 +29,15 @@ not presented as a live backend: no Supabase project has been connected or deplo
   route flagged items to staff review. Do not expose private direct messages to staff
   unless the user reports them or a clearly disclosed safety process applies.
 - \`admin-settings\`: admin-only maintenance controls and moderation queues.
+
+## Daily streak RPC
+
+After applying both migrations, an authenticated client can call the Supabase RPC
+endpoint `POST /rest/v1/rpc/marlon_claim_daily_streak` with JSON body
+`{"p_timezone":"America/New_York"}` (replace with the user's IANA timezone).
+Send the user's access token and the project's publishable key as usual. The function
+returns the authoritative streak, wallet balance, reward, and penalty. Repeated calls
+on the same local date return `claimed: false` and do not grant another reward.
 
 ## Safety and privacy
 
