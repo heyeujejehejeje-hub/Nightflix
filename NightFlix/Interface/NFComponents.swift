@@ -111,6 +111,22 @@ struct NFPosterArtwork: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: NF.posterCorner, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: NF.posterCorner, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.34),
+                                Color.white.opacity(0.04),
+                                Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.12)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
+            .shadow(color: .black.opacity(0.24), radius: 9, y: 5)
             .accessibilityHidden(true)
     }
 }
