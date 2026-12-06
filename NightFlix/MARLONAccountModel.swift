@@ -24,8 +24,10 @@ final class MARLONAccountModel {
         let longest_days: Int
     }
 
-    private struct CoinEntry: Decodable {
-        let amount: Int64
+    private struct StreakSummaryResponse: Decodable {
+        let current_days: Int
+        let longest_days: Int
+        let coin_balance: Int64
     }
 
     private struct ClaimPayload: Encodable {
@@ -158,7 +160,7 @@ final class MARLONAccountModel {
         await refreshStreak()
     }
 
-    /// Reads the user's own streak and coin ledger. Postgres remains authoritative.
+    /// Reads an exact wallet summary computed inside Postgres.
     func refreshStreak() async {
         guard let session else {
             streak = nil
@@ -166,18 +168,17 @@ final class MARLONAccountModel {
         }
 
         do {
-            let streakPath = "rest/v1/marlon_user_streaks?select=current_days,longest_days&user_id=eq.\(session.user.id)"
-            let ledgerPath = "rest/v1/marlon_coin_ledger?select=amount&user_id=eq.\(session.user.id)"
-            async let streakData = MARLONBackend.shared.request(path: streakPath, accessToken: session.accessToken)
-            async let ledgerData = MARLONBackend.shared.request(path: ledgerPath, accessToken: session.accessToken)
-            let rows = try JSONDecoder().decode([StreakRow].self, from: await streakData)
-            let entries = try JSONDecoder().decode([CoinEntry].self, from: await ledgerData)
-            let balance = entries.reduce(Int64(0)) { $0 + $1.amount }
-            let row = rows.first
+            let data = try await MARLONBackend.shared.request(
+                path: "rest/v1/rpc/marlon_get_streak_summary",
+                method: "POST",
+                accessToken: session.accessToken,
+                body: Data("{}".utf8)
+            )
+            let result = try JSONDecoder().decode(StreakSummaryResponse.self, from: data)
             streak = StreakSnapshot(
-                currentDays: row?.current_days ?? 0,
-                longestDays: row?.longest_days ?? 0,
-                coinBalance: balance
+                currentDays: result.current_days,
+                longestDays: result.longest_days,
+                coinBalance: result.coin_balance
             )
         } catch {
             message = "No pudimos actualizar tu racha: \(error.localizedDescription)"
