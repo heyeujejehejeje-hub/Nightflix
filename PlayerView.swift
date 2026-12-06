@@ -106,11 +106,15 @@ struct PlayerView: View {
                         close()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                            .shadow(color: .black.opacity(0.6), radius: 6)
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(Color(red: 0.96, green: 0.86, blue: 0.64))
+                            .frame(width: 42, height: 42)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .overlay {
+                                Circle().strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.48), lineWidth: 0.9)
+                            }
+                            .contentShape(Circle())
+                            .shadow(color: .black.opacity(0.6), radius: 8, y: 3)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Cerrar reproductor")
@@ -120,7 +124,7 @@ struct PlayerView: View {
             .padding(.top, 4)
             .background(alignment: .top) {
                 LinearGradient(
-                    colors: [.black.opacity(0.72), .black.opacity(0.35), .clear],
+                    colors: [Color(red: 0.035, green: 0.032, blue: 0.025).opacity(0.92), .black.opacity(0.38), .clear],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -206,7 +210,11 @@ struct PlayerView: View {
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .frame(height: 42)
-                            .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.8)
+                            }
                     }
                     .buttonStyle(.plain)
 
@@ -215,10 +223,13 @@ struct PlayerView: View {
                     } label: {
                         Label("Intentar de nuevo", systemImage: "arrow.clockwise")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.black)
+                            .foregroundStyle(Color(red: 0.14, green: 0.12, blue: 0.08))
                             .frame(maxWidth: .infinity)
                             .frame(height: 42)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .background(
+                                LinearGradient(colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.78, green: 0.63, blue: 0.36)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            )
                     }
                     .buttonStyle(.plain)
                 }
@@ -226,6 +237,19 @@ struct PlayerView: View {
             }
             .padding(24)
             .frame(maxWidth: 380)
+            .background(
+                LinearGradient(
+                    colors: [Color(red: 0.12, green: 0.105, blue: 0.08).opacity(0.98), Color(red: 0.035, green: 0.034, blue: 0.03).opacity(0.99)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.32), lineWidth: 0.9)
+            }
+            .shadow(color: .black.opacity(0.55), radius: 28, y: 14)
         }
         .transition(.opacity)
     }
