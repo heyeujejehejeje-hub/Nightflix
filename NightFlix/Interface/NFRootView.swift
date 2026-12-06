@@ -8,8 +8,8 @@ struct NFRootView: View {
     enum Tab: String, CaseIterable, Identifiable {
         case home
         case newHot
-        case my
         case community
+        case my
 
         var id: String { rawValue }
 
@@ -17,7 +17,7 @@ struct NFRootView: View {
             switch self {
             case .home: return "Inicio"
             case .newHot: return "Explorar"
-            case .my: return "Mi WERO"
+            case .my: return "Cuenta"
             case .community: return "Comunidad"
             }
         }
