@@ -44,6 +44,7 @@ struct WEROCommunityPost: Decodable, Identifiable {
 final class WEROAccountStore: ObservableObject {
     @Published private(set) var profile: WEROProfile?
     @Published private(set) var posts: [WEROCommunityPost] = []
+    @Published private(set) var adminProfiles: [WEROProfile] = []
     @Published private(set) var isLoading = false
     @Published private(set) var message: String?
     @Published private(set) var isAuthenticated = false
@@ -112,6 +113,7 @@ final class WEROAccountStore: ObservableObject {
             profile = try JSONDecoder().decode([WEROProfile].self, from: data).first
             isAuthenticated = true
             await loadCommunity()
+            if isAdmin { await loadAdminProfiles() }
         } catch {
             if accessToken == token { message = error.localizedDescription }
         }
@@ -135,6 +137,24 @@ final class WEROAccountStore: ObservableObject {
         } catch { message = error.localizedDescription }
     }
 
+    func loadAdminProfiles() async {
+        guard isAdmin else { return }
+        do {
+            let data = try await get("rest/v1/profiles?select=id,username,coins,streak,role,last_check_in&order=created_at.desc&limit=100")
+            adminProfiles = try JSONDecoder().decode([WEROProfile].self, from: data)
+        } catch { message = error.localizedDescription }
+    }
+
+    func adjustCoins(for userID: UUID, amount: Int) async {
+        guard isAdmin else { message = "Permiso de administrador requerido."; return }
+        do {
+            _ = try await post("rest/v1/rpc/admin_adjust_coins", body: ["p_user_id": userID.uuidString, "p_amount": amount])
+            await loadAdminProfiles()
+            await refreshAccount()
+            message = "Monedas actualizadas."
+        } catch { message = error.localizedDescription }
+    }
+
     func publishPost() async {
         let text = newPost.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text.count <= 1000 else { message = "La publicación debe tener entre 1 y 1000 caracteres."; return }
@@ -149,6 +169,7 @@ final class WEROAccountStore: ObservableObject {
         accessToken = nil
         profile = nil
         posts = []
+        adminProfiles = []
         isAuthenticated = false
         message = "Sesión cerrada."
     }
@@ -161,7 +182,8 @@ final class WEROAccountStore: ObservableObject {
     }
     private func request(_ path: String, method: String, body: Data?) async throws -> Data {
         guard let base = WEROSupabaseConfig.url, let key = WEROSupabaseConfig.anonKey else { throw WEROAPIError.notConfigured }
-        var request = URLRequest(url: base.appendingPathComponent(path))
+        guard let endpoint = URL(string: path, relativeTo: base)?.absoluteURL else { throw WEROAPIError.notConfigured }
+        var request = URLRequest(url: endpoint)
         request.httpMethod = method
         request.httpBody = body
         request.setValue(key, forHTTPHeaderField: "apikey")
@@ -215,12 +237,7 @@ struct WEROAccountCommunityView: View {
                 if store.isAuthenticated {
                     accountCard
                     community
-                    if store.isAdmin {
-                        Label("Panel de administración", systemImage: "shield.lefthalf.filled")
-                            .font(.title3.bold()).foregroundStyle(.cyan)
-                        Text("Rol administrador verificado por el perfil de Supabase. Las acciones privilegiadas deben validarse en el servidor.")
-                            .font(.footnote).foregroundStyle(NF.textSecondary)
-                    }
+                    if store.isAdmin { adminPanel }
                 } else { authCard }
                 if let message = store.message {
                     Text(message).font(.footnote).foregroundStyle(NF.textSecondary)
@@ -294,6 +311,32 @@ struct WEROAccountCommunityView: View {
             Text(title).font(.caption2.bold()).tracking(1).foregroundStyle(NF.textTertiary)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
             .background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var adminPanel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Administración", systemImage: "shield.lefthalf.filled").font(.title3.bold()).foregroundStyle(.cyan)
+                Spacer()
+                Button("Actualizar") { Task { await store.loadAdminProfiles() } }.font(.caption.bold()).foregroundStyle(.cyan)
+            }
+            Text("Usuarios · Ajustes de monedas").font(.caption).foregroundStyle(NF.textTertiary)
+            ForEach(store.adminProfiles) { user in
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(user.username ?? "Usuario").font(.subheadline.bold())
+                        Text("\\(user.coins) monedas · \\(user.role)").font(.caption).foregroundStyle(NF.textSecondary)
+                    }
+                    Spacer()
+                    Button("+10") { Task { await store.adjustCoins(for: user.id, amount: 10) } }
+                        .buttonStyle(.bordered).tint(.cyan)
+                    Button("-10") { Task { await store.adjustCoins(for: user.id, amount: -10) } }
+                        .buttonStyle(.bordered).tint(.orange)
+                }
+                .padding(10).background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 11))
+            }
+        }
+        .padding(16).background(NF.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var community: some View {
