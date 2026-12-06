@@ -169,7 +169,7 @@ private struct NFSearchScreen: View {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(model.trimmedQuery.isEmpty ? NF.hairline : NF.accent.opacity(0.48), lineWidth: 1)
+                    .strokeBorder(model.trimmedQuery.isEmpty ? NF.hairline : Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.48), lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.18), radius: 12, y: 5)
         }
@@ -186,7 +186,7 @@ private struct NFSearchScreen: View {
             Text("DESCUBRE MARLON")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .tracking(2.2)
-                .foregroundStyle(NF.accent)
+                .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
             Text("Búsquedas populares")
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(.white)
@@ -304,7 +304,7 @@ private struct NFSearchScreen: View {
                     Text("RESULTADOS")
                         .font(.system(size: 10, weight: .bold, design: .rounded))
                         .tracking(2)
-                        .foregroundStyle(NF.accent)
+                        .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
                     Text("Películas y series")
                         .font(.system(size: 21, weight: .bold))
                         .foregroundStyle(.white)
