@@ -285,7 +285,7 @@ struct WEROAccountCommunityView: View {
             .padding(.horizontal, NF.gutter).padding(.top, 22).padding(.bottom, 38)
         }
         .background(NF.canvas.ignoresSafeArea())
-        .task {
+        .task(id: store.isAuthenticated) {
             await store.refreshAccount()
             while !Task.isCancelled && store.isAuthenticated {
                 try? await Task.sleep(nanoseconds: 8_000_000_000)
