@@ -9,6 +9,7 @@ struct NFRootView: View {
         case home
         case newHot
         case my
+        case community
 
         var id: String { rawValue }
 
@@ -17,6 +18,7 @@ struct NFRootView: View {
             case .home: return "Inicio"
             case .newHot: return "Explorar"
             case .my: return "Mi WERO"
+            case .community: return "Comunidad"
             }
         }
     }
@@ -116,6 +118,8 @@ struct NFRootView: View {
             NFNewHotView(scrollToTopToken: token)
         case .my:
             NFMyNightflixView(scrollToTopToken: token)
+        case .community:
+            WEROAccountCommunityView()
         }
     }
 
@@ -276,6 +280,7 @@ private struct NFTabBar: View {
         case .home: return selected ? "house.fill" : "house"
         case .newHot: return selected ? "safari.fill" : "safari"
         case .my: return selected ? "person.crop.circle.fill" : "person.crop.circle"
+        case .community: return selected ? "person.3.fill" : "person.3"
         }
     }
 }

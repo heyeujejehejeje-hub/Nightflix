@@ -1,0 +1,334 @@
+import Foundation
+import SwiftUI
+
+enum WEROSupabaseConfig {
+    static var url: URL? {
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "WEROSupabaseURL") as? String,
+              !value.isEmpty, !value.contains("YOUR_PROJECT") else { return nil }
+        return URL(string: value)
+    }
+    static var anonKey: String? {
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "WEROSupabaseAnonKey") as? String,
+              !value.isEmpty, !value.contains("YOUR_ANON") else { return nil }
+        return value
+    }
+}
+
+struct WEROProfile: Decodable {
+    let id: UUID
+    var username: String?
+    var coins: Int
+    var streak: Int
+    var role: String
+    var lastCheckIn: String?
+    enum CodingKeys: String, CodingKey {
+        case id, username, coins, streak, role
+        case lastCheckIn = "last_check_in"
+    }
+}
+
+struct WEROCommunityPost: Decodable, Identifiable {
+    let id: UUID
+    let userID: UUID
+    let username: String?
+    let body: String
+    let createdAt: Date
+    enum CodingKeys: String, CodingKey {
+        case id, username, body
+        case userID = "user_id"
+        case createdAt = "created_at"
+    }
+}
+
+@MainActor
+final class WEROAccountStore: ObservableObject {
+    @Published private(set) var profile: WEROProfile?
+    @Published private(set) var posts: [WEROCommunityPost] = []
+    @Published private(set) var isLoading = false
+    @Published private(set) var message: String?
+    @Published private(set) var isAuthenticated = false
+    @Published var email = ""
+    @Published var password = ""
+    @Published var username = ""
+    @Published var newPost = ""
+
+    private var accessToken: String? {
+        get { UserDefaults.standard.string(forKey: "wero.supabase.access-token") }
+        set {
+            if let value = newValue { UserDefaults.standard.set(value, forKey: "wero.supabase.access-token") }
+            else { UserDefaults.standard.removeObject(forKey: "wero.supabase.access-token") }
+        }
+    }
+
+    init() {
+        isAuthenticated = accessToken != nil
+        if isAuthenticated { Task { await refreshAccount() } }
+    }
+
+    private var configured: Bool { WEROSupabaseConfig.url != nil && WEROSupabaseConfig.anonKey != nil }
+    var isAdmin: Bool { profile?.role == "admin" }
+
+    func signIn() async { await authenticate(path: "token?grant_type=password", signUp: false) }
+    func signUp() async { await authenticate(path: "signup", signUp: true) }
+
+    private func authenticate(path: String, signUp: Bool) async {
+        guard let base = WEROSupabaseConfig.url, let key = WEROSupabaseConfig.anonKey else {
+            message = "Configura WEROSupabaseURL y WEROSupabaseAnonKey en Info.plist."
+            return
+        }
+        guard email.contains("@"), password.count >= 6 else {
+            message = "Escribe un correo válido y una contraseña de al menos 6 caracteres."
+            return
+        }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            var payload: [String: Any] = ["email": email, "password": password]
+            if signUp { payload["data"] = ["username": username] }
+            var request = URLRequest(url: base.appendingPathComponent("auth/v1/\(path)"))
+            request.httpMethod = "POST"
+            request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+            request.setValue(key, forHTTPHeaderField: "apikey")
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            let (data, response) = try await URLSession.shared.data(for: request)
+            try Self.validate(response, data: data)
+            let session = try JSONDecoder().decode(AuthResponse.self, from: data)
+            if let token = session.accessToken {
+                accessToken = token
+                isAuthenticated = true
+                await refreshAccount()
+            } else {
+                message = "Cuenta creada. Confirma tu correo y luego inicia sesión."
+            }
+        } catch { message = error.localizedDescription }
+    }
+
+    func refreshAccount() async {
+        guard let token = accessToken else { isAuthenticated = false; return }
+        do {
+            let userData = try await get("auth/v1/user")
+            let user = try JSONDecoder().decode(AuthUser.self, from: userData)
+            let data = try await get("rest/v1/profiles?id=eq.\(user.id.uuidString)&select=id,username,coins,streak,role,last_check_in")
+            profile = try JSONDecoder().decode([WEROProfile].self, from: data).first
+            isAuthenticated = true
+            await loadCommunity()
+        } catch {
+            if accessToken == token { message = error.localizedDescription }
+        }
+    }
+
+    func claimDailyReward() async {
+        do {
+            let data = try await post("rest/v1/rpc/claim_daily_reward", body: [:])
+            let result = try JSONDecoder().decode(CheckInResult.self, from: data)
+            await refreshAccount()
+            message = result.claimed ? "¡Ganaste +\(result.coinsAdded) monedas!" : "Ya reclamaste tu recompensa de hoy."
+        } catch { message = error.localizedDescription }
+    }
+
+    func loadCommunity() async {
+        do {
+            let data = try await get("rest/v1/community_posts?select=id,user_id,username,body,created_at&order=created_at.desc&limit=40")
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            posts = try decoder.decode([WEROCommunityPost].self, from: data)
+        } catch { message = error.localizedDescription }
+    }
+
+    func publishPost() async {
+        let text = newPost.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text.count <= 1000 else { message = "La publicación debe tener entre 1 y 1000 caracteres."; return }
+        do {
+            _ = try await post("rest/v1/rpc/create_community_post", body: ["p_body": text])
+            newPost = ""
+            await loadCommunity()
+        } catch { message = error.localizedDescription }
+    }
+
+    func signOut() {
+        accessToken = nil
+        profile = nil
+        posts = []
+        isAuthenticated = false
+        message = "Sesión cerrada."
+    }
+
+    private func get(_ path: String) async throws -> Data {
+        try await request(path, method: "GET", body: nil)
+    }
+    private func post(_ path: String, body: [String: Any]) async throws -> Data {
+        try await request(path, method: "POST", body: JSONSerialization.data(withJSONObject: body))
+    }
+    private func request(_ path: String, method: String, body: Data?) async throws -> Data {
+        guard let base = WEROSupabaseConfig.url, let key = WEROSupabaseConfig.anonKey else { throw WEROAPIError.notConfigured }
+        var request = URLRequest(url: base.appendingPathComponent(path))
+        request.httpMethod = method
+        request.httpBody = body
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let accessToken { request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization") }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        try Self.validate(response, data: data)
+        return data
+    }
+    private static func validate(_ response: URLResponse, data: Data) throws {
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw WEROAPIError.server(String(data: data, encoding: .utf8) ?? "Error de servidor")
+        }
+    }
+    private struct AuthResponse: Decodable {
+        let accessToken: String?
+        enum CodingKeys: String, CodingKey { case accessToken = "access_token" }
+    }
+    private struct AuthUser: Decodable { let id: UUID }
+    private struct CheckInResult: Decodable {
+        let claimed: Bool
+        let coinsAdded: Int
+        enum CodingKeys: String, CodingKey { case claimed; case coinsAdded = "coins_added" }
+    }
+}
+
+private enum WEROAPIError: LocalizedError {
+    case notConfigured
+    case server(String)
+    var errorDescription: String? {
+        switch self {
+        case .notConfigured: return "Supabase todavía no está configurado."
+        case .server(let body): return body
+        }
+    }
+}
+
+struct WEROAccountCommunityView: View {
+    @StateObject private var store = WEROAccountStore()
+    @State private var showingSignUp = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("TU ESPACIO WERO").font(.system(size: 11, weight: .bold)).tracking(2).foregroundStyle(.cyan)
+                    Text("Cuenta y comunidad").font(.system(size: 29, weight: .black, design: .rounded))
+                    Text("Gana monedas, conserva tu racha y comparte con todos.")
+                        .font(.subheadline).foregroundStyle(NF.textSecondary)
+                }
+                if store.isAuthenticated {
+                    accountCard
+                    community
+                    if store.isAdmin {
+                        Label("Panel de administración", systemImage: "shield.lefthalf.filled")
+                            .font(.title3.bold()).foregroundStyle(.cyan)
+                        Text("Rol administrador verificado por el perfil de Supabase. Las acciones privilegiadas deben validarse en el servidor.")
+                            .font(.footnote).foregroundStyle(NF.textSecondary)
+                    }
+                } else { authCard }
+                if let message = store.message {
+                    Text(message).font(.footnote).foregroundStyle(NF.textSecondary)
+                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(NF.surface, in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
+            .padding(.horizontal, NF.gutter).padding(.top, 24).padding(.bottom, 30)
+        }
+        .background(NF.canvas.ignoresSafeArea())
+        .task { await store.refreshAccount() }
+    }
+
+    private var authCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Entra a WERO", systemImage: "person.crop.circle.fill").font(.title3.bold())
+            if !configured {
+                Label("Falta conectar tu proyecto Supabase.", systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote).foregroundStyle(.orange)
+                Text("La integración está preparada; el acceso real se habilita al poner la URL y la clave pública del proyecto.")
+                    .font(.footnote).foregroundStyle(NF.textSecondary)
+            }
+            if showingSignUp {
+                TextField("Nombre de usuario", text: $store.username).textContentType(.nickname).weroField()
+            }
+            TextField("Correo electrónico", text: $store.email).textContentType(.emailAddress)
+                .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().weroField()
+            SecureField("Contraseña", text: $store.password).textContentType(.password).weroField()
+            Button {
+                Task { if showingSignUp { await store.signUp() } else { await store.signIn() } }
+            } label: {
+                HStack { Spacer(); Text(showingSignUp ? "Crear cuenta" : "Iniciar sesión").fontWeight(.bold); Spacer() }
+                    .padding(15).foregroundStyle(.black).background(.cyan, in: RoundedRectangle(cornerRadius: 13))
+            }.disabled(!configured || store.isLoading)
+            Button(showingSignUp ? "Ya tengo cuenta · Iniciar sesión" : "Crear una cuenta nueva") {
+                showingSignUp.toggle()
+            }.font(.footnote.bold()).foregroundStyle(.cyan)
+        }
+        .padding(18).background(NF.surface, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var configured: Bool { WEROSupabaseConfig.url != nil && WEROSupabaseConfig.anonKey != nil }
+
+    private var accountCard: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(store.profile?.username ?? "Mi cuenta").font(.title2.bold())
+                    Text(store.isAdmin ? "ADMINISTRADOR" : "MIEMBRO WERO")
+                        .font(.caption2.bold()).tracking(1.2).foregroundStyle(.cyan)
+                }
+                Spacer()
+                Button("Salir", systemImage: "rectangle.portrait.and.arrow.right") { store.signOut() }.labelStyle(.iconOnly)
+            }
+            HStack(spacing: 12) {
+                stat("MONEDAS", "\(store.profile?.coins ?? 0)", "bitcoinsign.circle.fill", .yellow)
+                stat("RACHA", "\(store.profile?.streak ?? 0) días", "flame.fill", .orange)
+            }
+            Button { Task { await store.claimDailyReward() } } label: {
+                Label("Recompensa diaria · +10 monedas", systemImage: "gift.fill")
+                    .font(.subheadline.bold()).frame(maxWidth: .infinity).padding(15)
+                    .foregroundStyle(.black).background(.cyan, in: RoundedRectangle(cornerRadius: 13))
+            }
+        }.padding(18).background(NF.surface, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func stat(_ title: String, _ value: String, _ symbol: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Image(systemName: symbol).font(.title2).foregroundStyle(color)
+            Text(value).font(.title2.bold())
+            Text(title).font(.caption2.bold()).tracking(1).foregroundStyle(NF.textTertiary)
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
+            .background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var community: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Comunidad").font(.title2.bold())
+                Spacer()
+                Button("Actualizar") { Task { await store.loadCommunity() } }.font(.caption.bold()).foregroundStyle(.cyan)
+            }
+            TextField("Comparte algo con WERO…", text: $store.newPost, axis: .vertical)
+                .lineLimit(2...5).weroField()
+            Button { Task { await store.publishPost() } } label: {
+                Label("Publicar", systemImage: "paperplane.fill").font(.subheadline.bold())
+                    .frame(maxWidth: .infinity).padding(12).background(NF.surface, in: RoundedRectangle(cornerRadius: 12))
+            }.foregroundStyle(.cyan)
+            ForEach(store.posts) { post in
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(post.username ?? "Usuario WERO").font(.subheadline.bold())
+                        Spacer()
+                        Text(post.createdAt, style: .relative).font(.caption2).foregroundStyle(NF.textTertiary)
+                    }
+                    Text(post.body).font(.subheadline).foregroundStyle(NF.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
+                }.padding(15).background(NF.surface, in: RoundedRectangle(cornerRadius: 15))
+            }
+            if store.posts.isEmpty {
+                Text("Todavía no hay publicaciones. ¡Sé el primero!").font(.footnote).foregroundStyle(NF.textTertiary)
+            }
+        }
+    }
+}
+
+private extension View {
+    func weroField() -> some View {
+        padding(13).background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(.white).tint(.cyan)
+    }
+}
