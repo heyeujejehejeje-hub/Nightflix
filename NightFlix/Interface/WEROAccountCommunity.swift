@@ -87,7 +87,8 @@ final class WEROAccountStore: ObservableObject {
         do {
             var payload: [String: Any] = ["email": email, "password": password]
             if signUp { payload["data"] = ["username": username] }
-            var request = URLRequest(url: base.appendingPathComponent("auth/v1/\(path)"))
+            guard let endpoint = URL(string: "auth/v1/\(path)", relativeTo: base)?.absoluteURL else { throw WEROAPIError.notConfigured }
+            var request = URLRequest(url: endpoint)
             request.httpMethod = "POST"
             request.httpBody = try JSONSerialization.data(withJSONObject: payload)
             request.setValue(key, forHTTPHeaderField: "apikey")
