@@ -15,7 +15,7 @@ enum WEROSupabaseConfig {
     }
 }
 
-struct WEROProfile: Decodable {
+struct WEROProfile: Decodable, Identifiable {
     let id: UUID
     var username: String?
     var coins: Int
