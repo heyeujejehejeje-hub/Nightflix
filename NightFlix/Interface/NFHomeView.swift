@@ -108,6 +108,13 @@ struct NFHomeView: View {
             .padding(.leading, NF.gutter)
             .padding(.trailing, 8)
             .frame(height: Self.barHeight)
+            .overlay(alignment: .bottomLeading) {
+                Text("CINE · SERIES · EXCLUSIVOS")
+                    .font(.system(size: 8, weight: .bold, design: .rounded))
+                    .tracking(2)
+                    .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.9))
+                    .offset(y: 12)
+            }
 
             chips
                 .frame(height: Self.chipsHeight)
@@ -173,6 +180,7 @@ struct NFHomeView: View {
                 }
             }
             .padding(.horizontal, NF.gutter)
+            .padding(.vertical, 3)
             .animation(.snappy(duration: 0.25), value: feed.scopeKey)
         }
         .scrollIndicators(.hidden)
