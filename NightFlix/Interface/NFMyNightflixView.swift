@@ -9,6 +9,8 @@ struct NFMyNightflixView: View {
     @Environment(NFRouter.self) private var router
     @Environment(\.nightflixAccent) private var accent
     @EnvironmentObject private var myList: MyListManager
+    @State private var account = MARLONAccountModel()
+    @State private var showingAccount = false
 
     var body: some View {
         NavigationStack {
@@ -45,6 +47,12 @@ struct NFMyNightflixView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: NFMyListDestination.self) { _ in
                 NFMyListGrid()
+            }
+            .sheet(isPresented: $showingAccount) {
+                MARLONAccountSheet(account: account)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .preferredColorScheme(.dark)
             }
         }
     }
@@ -129,6 +137,24 @@ struct NFMyNightflixView: View {
                 Text(statsLine)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(NF.textSecondary)
+
+                Button {
+                    showingAccount = true
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: account.isSignedIn ? "person.crop.circle.badge.checkmark" : "person.crop.circle.badge.plus")
+                        Text(account.profile?.username ?? (account.isSignedIn ? "Cuenta conectada" : "Conectar cuenta MARLON"))
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(NF.surfaceRaised, in: Capsule())
+                    .overlay { Capsule().strokeBorder(Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.28), lineWidth: 0.8) }
+                }
+                .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity)
@@ -557,5 +583,148 @@ struct NFProfileAvatar: View {
                     .strokeBorder(Color.white, lineWidth: isSelected ? max(size * 0.07, 1.5) : 0)
             }
             .accessibilityHidden(true)
+    }
+}
+
+
+// MARK: - MARLON account sheet
+
+private struct MARLONAccountSheet: View {
+    let account: MARLONAccountModel
+
+    @State private var isCreatingAccount = false
+    @State private var email = ""
+    @State private var password = ""
+    @State private var displayName = ""
+    @State private var editedName = ""
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                if account.isSignedIn {
+                    signedInContent
+                } else {
+                    signInContent
+                }
+
+                if let message = account.message {
+                    Text(message)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(NF.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(NF.canvas.ignoresSafeArea())
+            .navigationTitle("Cuenta MARLON")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Listo") { }
+                        .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+                }
+            }
+        }
+        .onChange(of: account.profile?.username) { _, name in
+            editedName = name ?? ""
+        }
+    }
+
+    private var signInContent: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(isCreatingAccount ? "Crea tu cuenta" : "Bienvenido de nuevo")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(.white)
+            Text(isCreatingAccount ? "Guarda tu perfil y sincroniza tu experiencia." : "Inicia sesión para conectar tu perfil con MARLON.")
+                .font(.system(size: 13))
+                .foregroundStyle(NF.textSecondary)
+
+            if isCreatingAccount {
+                field("Nombre de perfil", text: $displayName, secure: false)
+            }
+            field("Correo electrónico", text: $email, secure: false)
+                .textInputAutocapitalization(.never)
+                .keyboardType(.emailAddress)
+                .autocorrectionDisabled()
+            field("Contraseña", text: $password, secure: true)
+
+            Button {
+                Task {
+                    if isCreatingAccount {
+                        await account.signUp(email: email, password: password, displayName: displayName)
+                    } else {
+                        await account.signIn(email: email, password: password)
+                    }
+                }
+            } label: {
+                HStack {
+                    Spacer()
+                    if account.isLoading { ProgressView().tint(.black) }
+                    Text(isCreatingAccount ? "Crear cuenta" : "Iniciar sesión")
+                        .font(.system(size: 14, weight: .bold))
+                    Spacer()
+                }
+                .foregroundStyle(Color.black)
+                .padding(.vertical, 13)
+                .background(Color(red: 0.91, green: 0.77, blue: 0.48), in: Capsule())
+            }
+            .disabled(account.isLoading || email.isEmpty || password.count < 6 || (isCreatingAccount && displayName.trimmingCharacters(in: .whitespacesAndNewlines).count < 2))
+
+            Button(isCreatingAccount ? "Ya tengo una cuenta" : "Crear cuenta nueva") {
+                isCreatingAccount.toggle()
+                account.clearMessage()
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+        }
+    }
+
+    private var signedInContent: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Tu cuenta está conectada")
+                .font(.system(size: 21, weight: .bold))
+                .foregroundStyle(.white)
+            Text(account.session?.user.email ?? "Cuenta MARLON")
+                .font(.system(size: 13))
+                .foregroundStyle(NF.textSecondary)
+
+            TextField("Nombre de perfil", text: $editedName)
+                .textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.words)
+
+            Button {
+                Task { await account.updateUsername(editedName) }
+            } label: {
+                Text("Guardar perfil")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color(red: 0.91, green: 0.77, blue: 0.48), in: Capsule())
+            }
+            .disabled(account.isLoading)
+
+            Button(role: .destructive) {
+                Task { await account.signOut() }
+            } label: {
+                Text("Cerrar sesión")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(account.isLoading)
+        }
+    }
+
+    private func field(_ title: String, text: Binding<String>, secure: Bool) -> some View {
+        Group {
+            if secure {
+                SecureField(title, text: text)
+            } else {
+                TextField(title, text: text)
+            }
+        }
+        .textFieldStyle(.roundedBorder)
     }
 }
