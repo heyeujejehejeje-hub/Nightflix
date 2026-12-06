@@ -15,8 +15,8 @@ struct NFRootView: View {
         var title: String {
             switch self {
             case .home: return "Inicio"
-            case .newHot: return "Explorar"
-            case .my: return "Mi WERO"
+            case .newHot: return "Descubrir"
+            case .my: return "Mi espacio"
             }
         }
     }
@@ -243,38 +243,45 @@ private struct NFTabBar: View {
                 .accessibilityAddTraits(active ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 10)
-        .padding(.bottom, 5)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
         .background {
-            Rectangle()
+            Capsule()
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    Rectangle()
+                    Capsule()
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    Color(red: 0.035, green: 0.055, blue: 0.095).opacity(0.96),
-                                    Color(red: 0.015, green: 0.025, blue: 0.05).opacity(0.99)
+                                    Color(red: 0.10, green: 0.13, blue: 0.23).opacity(0.94),
+                                    Color(red: 0.035, green: 0.045, blue: 0.09).opacity(0.98)
                                 ],
-                                startPoint: .top,
-                                endPoint: .bottom
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
                         )
                 }
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(Color.white.opacity(0.10))
-                        .frame(height: 0.6)
+                .overlay {
+                    Capsule().strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.20), Color.white.opacity(0.045)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
                 }
-                .ignoresSafeArea(edges: .bottom)
+                .shadow(color: Color(red: 0.35, green: 0.40, blue: 0.95).opacity(0.20), radius: 22, y: 8)
         }
+        .padding(.horizontal, 18)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
     }
 
     private func symbol(for tab: NFRootView.Tab, selected: Bool) -> String {
         switch tab {
         case .home: return selected ? "house.fill" : "house"
-        case .newHot: return selected ? "safari.fill" : "safari"
+        case .newHot: return selected ? "sparkles" : "safari"
         case .my: return selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
     }
