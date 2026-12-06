@@ -592,6 +592,7 @@ struct NFProfileAvatar: View {
 private struct MARLONAccountSheet: View {
     let account: MARLONAccountModel
 
+    @Environment(\.dismiss) private var dismiss
     @State private var isCreatingAccount = false
     @State private var email = ""
     @State private var password = ""
@@ -622,7 +623,7 @@ private struct MARLONAccountSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Listo") { }
+                    Button("Listo") { dismiss() }
                         .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
                 }
             }
