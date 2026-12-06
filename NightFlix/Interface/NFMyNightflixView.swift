@@ -21,6 +21,7 @@ struct NFMyNightflixView: View {
                             Color.clear.frame(height: 0).id("top")
 
                             profile
+                            streakCard
 
                             if isEmpty {
                                 emptyState
@@ -182,6 +183,141 @@ struct NFMyNightflixView: View {
         }
         .padding(.horizontal, NF.gutter)
         .padding(.top, 4)
+    }
+
+
+    private var streakCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("MARLON REWARDS")
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .tracking(2)
+                        .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+                    Text("Tu racha y tus monedas")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                Spacer()
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 21, weight: .semibold))
+                    .foregroundStyle(Color(red: 0.96, green: 0.65, blue: 0.30))
+            }
+
+            if account.isSignedIn {
+                HStack(spacing: 8) {
+                    rewardMetric(
+                        value: "\(account.streak?.currentDays ?? 0)",
+                        title: "DÍAS ACTUALES",
+                        symbol: "flame"
+                    )
+                    rewardMetric(
+                        value: "\(account.streak?.longestDays ?? 0)",
+                        title: "MEJOR RACHA",
+                        symbol: "trophy"
+                    )
+                    rewardMetric(
+                        value: account.streak?.coinBalance.formatted() ?? "—",
+                        title: "MONEDAS",
+                        symbol: "sparkles"
+                    )
+                }
+
+                Button {
+                    Task { await account.claimDailyStreak() }
+                } label: {
+                    HStack(spacing: 8) {
+                        if account.isLoading {
+                            ProgressView().tint(.black)
+                        } else {
+                            Image(systemName: "calendar.badge.checkmark")
+                        }
+                        Text(account.isLoading ? "Sincronizando..." : "Reclamar día")
+                            .font(.system(size: 14, weight: .bold))
+                    }
+                    .foregroundStyle(Color.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(
+                        LinearGradient(
+                            colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.78, green: 0.63, blue: 0.36)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        in: Capsule()
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(account.isLoading)
+
+                if let message = account.message, !message.isEmpty {
+                    Text(message)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(NF.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text("Inicia sesión para guardar tu progreso, consultar tus monedas y reclamar tu racha diaria.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(NF.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Button {
+                    showingAccount = true
+                } label: {
+                    Text("Conectar cuenta MARLON")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Color(red: 0.91, green: 0.77, blue: 0.48), in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(17)
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(LinearGradient(
+                    colors: [NF.surfaceRaised.opacity(0.92), NF.surface.opacity(0.82)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color(red: 0.91, green: 0.77, blue: 0.48).opacity(0.36), NF.hairline],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.8
+                        )
+                }
+        }
+        .padding(.horizontal, NF.gutter)
+    }
+
+    private func rewardMetric(value: String, title: String, symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Color(red: 0.91, green: 0.77, blue: 0.48))
+            Text(value)
+                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+            Text(title)
+                .font(.system(size: 8, weight: .bold))
+                .tracking(0.6)
+                .foregroundStyle(NF.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(Color.black.opacity(0.20), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var statsLine: String {
