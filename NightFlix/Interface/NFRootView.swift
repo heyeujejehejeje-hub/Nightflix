@@ -8,6 +8,7 @@ struct NFRootView: View {
     enum Tab: String, CaseIterable, Identifiable {
         case home
         case newHot
+        case community
         case my
 
         var id: String { rawValue }
@@ -16,7 +17,8 @@ struct NFRootView: View {
             switch self {
             case .home: return "Inicio"
             case .newHot: return "Explorar"
-            case .my: return "Mi WERO"
+            case .my: return "Cuenta"
+            case .community: return "Comunidad"
             }
         }
     }
@@ -116,6 +118,8 @@ struct NFRootView: View {
             NFNewHotView(scrollToTopToken: token)
         case .my:
             NFMyNightflixView(scrollToTopToken: token)
+        case .community:
+            MARLONAccountCommunityView()
         }
     }
 
@@ -276,6 +280,7 @@ private struct NFTabBar: View {
         case .home: return selected ? "house.fill" : "house"
         case .newHot: return selected ? "safari.fill" : "safari"
         case .my: return selected ? "person.crop.circle.fill" : "person.crop.circle"
+        case .community: return selected ? "person.3.fill" : "person.3"
         }
     }
 }

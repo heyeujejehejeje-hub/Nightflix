@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "My WERO": the personal tab — progress, Mi lista, rated titles, reminders and
+/// "My MARLON": the personal tab — progress, Mi lista, rated titles, reminders and
 /// recently watched, plus the entry point to Ajustes.
 struct NFMyNightflixView: View {
     let scrollToTopToken: Int
@@ -60,57 +60,73 @@ struct NFMyNightflixView: View {
     // MARK: Header & profile
 
     private var header: some View {
-        HStack(spacing: 6) {
-            Text("Mi WERO")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.white)
-
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                NFWordmark(size: 27)
+                Text("TU ESPACIO PERSONAL")
+                    .font(.system(size: 9, weight: .black))
+                    .tracking(1.6)
+                    .foregroundStyle(NF.textTertiary)
+            }
             Spacer()
-
             Button {
                 router.openSearch()
             } label: {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 21, weight: .medium))
+                    .font(.system(size: 17, weight: .semibold))
                     .frame(width: 40, height: 40)
-                    .contentShape(Rectangle())
+                    .background(NF.surfaceRaised, in: Circle())
             }
             .accessibilityLabel("Buscar")
-
             Button {
                 router.openSettings()
             } label: {
-                Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 21, weight: .medium))
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 16, weight: .semibold))
                     .frame(width: 40, height: 40)
-                    .contentShape(Rectangle())
+                    .background(NF.surfaceRaised, in: Circle())
             }
             .accessibilityLabel("Ajustes")
         }
         .buttonStyle(.plain)
         .foregroundStyle(.white)
-        .padding(.leading, NF.gutter)
-        .padding(.trailing, 8)
-        .frame(height: 52)
-        .background(NF.canvas.opacity(0.96).ignoresSafeArea(edges: .top))
+        .padding(.horizontal, NF.gutter)
+        .frame(height: 62)
+        .background(NF.canvas.opacity(0.97).ignoresSafeArea(edges: .top))
     }
 
     private var profile: some View {
-        VStack(spacing: 12) {
-            NFProfileAvatar(size: 72)
+        VStack(spacing: 13) {
+            NFProfileAvatar(size: 78)
+                .padding(5)
+                .background(.cyan.opacity(0.09), in: Circle())
+                .overlay(Circle().stroke(.cyan.opacity(0.22), lineWidth: 1))
 
-            VStack(spacing: 4) {
-                Text("Tu WERO")
-                    .font(.system(size: 19, weight: .bold))
+            VStack(spacing: 5) {
+                Text("Tu espacio MARLON")
+                    .font(.system(size: 21, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
-
                 Text(statsLine)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(NF.textTertiary)
+                    .foregroundStyle(NF.textSecondary)
             }
+
+            HStack(spacing: 8) {
+                Label("\(myList.items.count) guardados", systemImage: "bookmark.fill")
+                Circle().fill(NF.textTertiary).frame(width: 3, height: 3)
+                Label("\(app.continueWatching.items.count) en curso", systemImage: "play.circle.fill")
+            }
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(NF.textTertiary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 10)
+        .padding(.vertical, 20)
+        .background {
+            RoundedRectangle(cornerRadius: 22)
+                .fill(LinearGradient(colors: [Color(red: 0.07, green: 0.20, blue: 0.28), NF.surface], startPoint: .top, endPoint: .bottom))
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.07), lineWidth: 1))
+        }
+        .padding(.horizontal, NF.gutter)
     }
 
     private var statsLine: String {
@@ -491,7 +507,7 @@ struct NFProfileAvatar: View {
             )
             .frame(width: size, height: size)
             .overlay {
-                Text("W")
+                Text("M")
                     .font(.system(size: size * 0.52, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
