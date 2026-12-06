@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "My WERO": the personal tab — progress, Mi lista, rated titles, reminders and
+/// "My MARLON": the personal tab — progress, Mi lista, rated titles, reminders and
 /// recently watched, plus the entry point to Ajustes.
 struct NFMyNightflixView: View {
     let scrollToTopToken: Int
@@ -103,7 +103,7 @@ struct NFMyNightflixView: View {
                 .overlay(Circle().stroke(.cyan.opacity(0.22), lineWidth: 1))
 
             VStack(spacing: 5) {
-                Text("Tu espacio WERO")
+                Text("Tu espacio MARLON")
                     .font(.system(size: 21, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                 Text(statsLine)
@@ -507,7 +507,7 @@ struct NFProfileAvatar: View {
             )
             .frame(width: size, height: size)
             .overlay {
-                Text("W")
+                Text("M")
                     .font(.system(size: size * 0.52, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
