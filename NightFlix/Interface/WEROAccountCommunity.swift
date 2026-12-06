@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Combine
 
 enum WEROSupabaseConfig {
     static var url: URL? {
