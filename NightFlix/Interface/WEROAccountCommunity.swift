@@ -28,6 +28,19 @@ struct WEROProfile: Decodable, Identifiable {
     }
 }
 
+struct WEROChatMessage: Decodable, Identifiable {
+    let id: UUID
+    let userID: UUID
+    let username: String?
+    let body: String
+    let createdAt: Date
+    enum CodingKeys: String, CodingKey {
+        case id, username, body
+        case userID = "user_id"
+        case createdAt = "created_at"
+    }
+}
+
 struct WEROCommunityPost: Decodable, Identifiable {
     let id: UUID
     let userID: UUID
@@ -45,6 +58,8 @@ struct WEROCommunityPost: Decodable, Identifiable {
 final class WEROAccountStore: ObservableObject {
     @Published private(set) var profile: WEROProfile?
     @Published private(set) var posts: [WEROCommunityPost] = []
+    @Published private(set) var chatMessages: [WEROChatMessage] = []
+    @Published var chatDraft = ""
     @Published private(set) var adminProfiles: [WEROProfile] = []
     @Published private(set) var isLoading = false
     @Published private(set) var message: String?
@@ -115,6 +130,7 @@ final class WEROAccountStore: ObservableObject {
             profile = try JSONDecoder().decode([WEROProfile].self, from: data).first
             isAuthenticated = true
             await loadCommunity()
+            await loadChat()
             if isAdmin { await loadAdminProfiles() }
         } catch {
             if accessToken == token { message = error.localizedDescription }
@@ -136,6 +152,25 @@ final class WEROAccountStore: ObservableObject {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             posts = try decoder.decode([WEROCommunityPost].self, from: data)
+        } catch { message = error.localizedDescription }
+    }
+
+    func loadChat() async {
+        do {
+            let data = try await get("rest/v1/community_messages?select=id,user_id,username,body,created_at&order=created_at.asc&limit=100")
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            chatMessages = try decoder.decode([WEROChatMessage].self, from: data)
+        } catch { message = error.localizedDescription }
+    }
+
+    func sendChatMessage() async {
+        let text = chatDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text.count <= 500 else { return }
+        do {
+            _ = try await post("rest/v1/rpc/send_community_message", body: ["p_body": text])
+            chatDraft = ""
+            await loadChat()
         } catch { message = error.localizedDescription }
     }
 
@@ -171,6 +206,7 @@ final class WEROAccountStore: ObservableObject {
         accessToken = nil
         profile = nil
         posts = []
+        chatMessages = []
         adminProfiles = []
         isAuthenticated = false
         message = "Sesión cerrada."
@@ -249,7 +285,13 @@ struct WEROAccountCommunityView: View {
             .padding(.horizontal, NF.gutter).padding(.top, 22).padding(.bottom, 38)
         }
         .background(NF.canvas.ignoresSafeArea())
-        .task { await store.refreshAccount() }
+        .task {
+            await store.refreshAccount()
+            while !Task.isCancelled && store.isAuthenticated {
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                if !Task.isCancelled { await store.loadChat() }
+            }
+        }
     }
 
     private var header: some View {
@@ -440,62 +482,62 @@ struct WEROAccountCommunityView: View {
 
     private var community: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center) {
+            HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("La comunidad").font(.system(size: 23, weight: .black, design: .rounded))
-                    Text("Comparte lo que estás viendo").font(.caption).foregroundStyle(NF.textSecondary)
+                    Text("Chat WERO").font(.system(size: 23, weight: .black, design: .rounded))
+                    Text("Habla con la comunidad").font(.caption).foregroundStyle(NF.textSecondary)
                 }
                 Spacer()
-                Button { Task { await store.loadCommunity() } } label: {
+                Button { Task { await store.loadChat() } } label: {
                     Image(systemName: "arrow.clockwise").foregroundStyle(.cyan)
                         .padding(10).background(.cyan.opacity(0.1), in: Circle())
                 }
+                .accessibilityLabel("Actualizar chat")
             }
-            VStack(alignment: .trailing, spacing: 10) {
-                TextField("¿Qué quieres compartir con WERO?", text: $store.newPost, axis: .vertical)
-                    .lineLimit(3...6).weroField()
+            VStack(spacing: 10) {
+                if store.chatMessages.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "bubble.left.and.bubble.right.fill").font(.system(size: 28)).foregroundStyle(.cyan)
+                        Text("El chat está esperando su primer mensaje").font(.subheadline.bold())
+                        Text("Saluda a todos y empieza la conversación.")
+                            .font(.caption).foregroundStyle(NF.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 25)
+                } else {
+                    ForEach(store.chatMessages) { item in
+                        HStack(alignment: .top, spacing: 9) {
+                            Image(systemName: "person.crop.circle.fill").font(.title3).foregroundStyle(.cyan)
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(item.username ?? "Usuario WERO").font(.caption.bold()).foregroundStyle(.white)
+                                    Spacer()
+                                    Text(item.createdAt, style: .time).font(.caption2).foregroundStyle(NF.textTertiary)
+                                }
+                                Text(item.body).font(.subheadline).foregroundStyle(NF.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                        .padding(12).background(NF.surfaceRaised, in: RoundedRectangle(cornerRadius: 13))
+                    }
+                }
+            }
+            VStack(alignment: .trailing, spacing: 9) {
+                TextField("Escribe un mensaje…", text: $store.chatDraft, axis: .vertical)
+                    .lineLimit(1...4).weroField()
                 HStack {
-                    Text("\(store.newPost.count)/1000").font(.caption2).foregroundStyle(NF.textTertiary)
+                    Text("Máximo 500 caracteres").font(.caption2).foregroundStyle(NF.textTertiary)
                     Spacer()
-                    Button { Task { await store.publishPost() } } label: {
-                        Label("Publicar", systemImage: "paperplane.fill")
-                            .font(.caption.bold()).padding(.horizontal, 15).padding(.vertical, 10)
+                    Button { Task { await store.sendChatMessage() } } label: {
+                        Label("Enviar", systemImage: "paperplane.fill")
+                            .font(.caption.bold()).padding(.horizontal, 16).padding(.vertical, 10)
                             .foregroundStyle(.black).background(.cyan, in: Capsule())
                     }
-                    .disabled(store.newPost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.newPost.count > 1000)
+                    .disabled(store.chatDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.chatDraft.count > 500)
                 }
-            }
-            if store.posts.isEmpty {
-                VStack(spacing: 9) {
-                    Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 29)).foregroundStyle(.cyan)
-                    Text("Aún no hay publicaciones").font(.subheadline.bold())
-                    Text("Sé el primero en iniciar la conversación.")
-                        .font(.caption).foregroundStyle(NF.textSecondary)
-                }
-                .frame(maxWidth: .infinity).padding(.vertical, 28)
-                .background(NF.surface, in: RoundedRectangle(cornerRadius: 17))
-            }
-            ForEach(store.posts) { post in
-                VStack(alignment: .leading, spacing: 11) {
-                    HStack(spacing: 9) {
-                        Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.cyan)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(post.username ?? "Usuario WERO").font(.subheadline.bold())
-                            Text(post.createdAt, style: .relative).font(.caption2).foregroundStyle(NF.textTertiary)
-                        }
-                        Spacer()
-                        Image(systemName: "ellipsis").foregroundStyle(NF.textTertiary)
-                    }
-                    Text(post.body).font(.subheadline).foregroundStyle(NF.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Rectangle().fill(.white.opacity(0.06)).frame(height: 1)
-                    Label("Publicación de la comunidad", systemImage: "heart")
-                        .font(.caption2).foregroundStyle(NF.textTertiary)
-                }
-                .padding(15).background(NF.surface, in: RoundedRectangle(cornerRadius: 17))
-                .overlay(RoundedRectangle(cornerRadius: 17).stroke(.white.opacity(0.06), lineWidth: 1))
             }
         }
+        .padding(16).background(NF.surface, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.07), lineWidth: 1))
     }
 }
 
