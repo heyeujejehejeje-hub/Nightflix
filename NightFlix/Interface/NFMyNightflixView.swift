@@ -98,6 +98,19 @@ struct NFMyNightflixView: View {
     private var profile: some View {
         VStack(spacing: 12) {
             NFProfileAvatar(size: 72)
+                .padding(5)
+                .background {
+                    Circle()
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color(red: 0.96, green: 0.86, blue: 0.64), Color(red: 0.62, green: 0.47, blue: 0.25), Color.white.opacity(0.16)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1.2
+                        )
+                }
+                .shadow(color: Color(red: 0.78, green: 0.63, blue: 0.36).opacity(0.18), radius: 18, y: 5)
 
             VStack(spacing: 4) {
                 Text("Tu perfil")
@@ -352,6 +365,10 @@ struct NFMyNightflixView: View {
             .foregroundStyle(.white)
             .padding(14)
             .background(NF.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(NF.hairline, lineWidth: 0.8)
+            }
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(NFPressableStyle(scale: 0.99))
