@@ -27,8 +27,13 @@ actor MARLONBackend {
             throw BackendError.invalidResponse
         }
 
-        let normalizedPath = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        let parts = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let rawPath = String(parts[0])
+        let normalizedPath = rawPath.hasPrefix("/") ? String(rawPath.dropFirst()) : rawPath
         components.path = "/\(normalizedPath)"
+        if parts.count == 2 {
+            components.percentEncodedQuery = String(parts[1])
+        }
         guard let url = components.url else { throw BackendError.invalidResponse }
 
         var request = URLRequest(url: url)
