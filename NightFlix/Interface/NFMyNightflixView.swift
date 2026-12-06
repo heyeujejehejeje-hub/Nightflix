@@ -61,7 +61,7 @@ struct NFMyNightflixView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text("Mi WERO")
+            Text("Mi espacio")
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
 
@@ -100,7 +100,7 @@ struct NFMyNightflixView: View {
             NFProfileAvatar(size: 72)
 
             VStack(spacing: 4) {
-                Text("Tu WERO")
+                Text("Tu perfil")
                     .font(.system(size: 19, weight: .bold))
                     .foregroundStyle(.white)
 
