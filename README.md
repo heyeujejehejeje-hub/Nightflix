@@ -72,7 +72,7 @@ Nightflix does not encourage piracy in any form. Users are fully responsible for
 The account/community feature uses Supabase Auth and PostgREST. To activate the real backend:
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/202612050001_marlon_account_community.sql` and then `supabase/migrations/202612060001_marlon_live_chat.sql` in the Supabase SQL Editor.
+2. Run `supabase/migrations/202612050001_wero_account_community.sql` and then `supabase/migrations/202612060001_wero_live_chat.sql` in the Supabase SQL Editor.
 3. In the Xcode target build settings, replace `MARLONSupabaseURL` and `MARLONSupabaseAnonKey` with your project's Project URL and publishable/anon key. These are public client values; **never** put a `service_role` key in the app.
 4. Create your account in MARLON, then promote your account to admin from the SQL Editor:
 
