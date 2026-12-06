@@ -58,6 +58,7 @@ final class MARLONAccountModel {
 
     private(set) var session: MARLONAuthService.Session?
     private(set) var profile: Profile?
+    private(set) var streak: StreakSnapshot?
     private(set) var isLoading = false
     private(set) var message: String?
 
@@ -115,6 +116,7 @@ final class MARLONAccountModel {
             try await MARLONAuthService.shared.signOut()
             self.session = nil
             self.profile = nil
+            self.streak = nil
         }
     }
 
@@ -153,6 +155,66 @@ final class MARLONAccountModel {
         let profiles = try JSONDecoder().decode([Profile].self, from: data)
         guard let profile = profiles.first else { throw AccountError.invalidProfile }
         self.profile = profile
+        await refreshStreak()
+    }
+
+    /// Reads the user's own streak and coin ledger. Postgres remains authoritative.
+    func refreshStreak() async {
+        guard let session else {
+            streak = nil
+            return
+        }
+
+        do {
+            let streakPath = "rest/v1/marlon_user_streaks?select=current_days,longest_days&user_id=eq.\(session.user.id)"
+            let ledgerPath = "rest/v1/marlon_coin_ledger?select=amount&user_id=eq.\(session.user.id)"
+            async let streakData = MARLONBackend.shared.request(path: streakPath, accessToken: session.accessToken)
+            async let ledgerData = MARLONBackend.shared.request(path: ledgerPath, accessToken: session.accessToken)
+            let rows = try JSONDecoder().decode([StreakRow].self, from: await streakData)
+            let entries = try JSONDecoder().decode([CoinEntry].self, from: await ledgerData)
+            let balance = entries.reduce(Int64(0)) { $0 + $1.amount }
+            let row = rows.first
+            streak = StreakSnapshot(
+                currentDays: row?.current_days ?? 0,
+                longestDays: row?.longest_days ?? 0,
+                coinBalance: balance
+            )
+        } catch {
+            message = "No pudimos actualizar tu racha: \(error.localizedDescription)"
+        }
+    }
+
+    /// Calls the SECURITY DEFINER RPC; identity, clock, reward and penalty
+    /// are decided by Postgres, not by client-provided values.
+    func claimDailyStreak() async {
+        await perform {
+            guard let session = self.session else { throw AccountError.missingSession }
+            let body = try JSONEncoder().encode(ClaimPayload(p_timezone: TimeZone.current.identifier))
+            let data = try await MARLONBackend.shared.request(
+                path: "rest/v1/rpc/marlon_claim_daily_streak",
+                method: "POST",
+                accessToken: session.accessToken,
+                body: body
+            )
+            let result = try JSONDecoder().decode(ClaimResponse.self, from: data)
+            self.streak = StreakSnapshot(
+                currentDays: result.current_days,
+                longestDays: result.longest_days,
+                coinBalance: result.coin_balance
+            )
+
+            if result.claimed {
+                if result.penalty > 0 {
+                    self.message = "Racha reiniciada. Se descontaron \(result.penalty.formatted()) monedas por inactividad."
+                } else if result.reward > 0 {
+                    self.message = "¡Ganaste \(result.reward.formatted()) monedas por tus 30 días!"
+                } else {
+                    self.message = "¡Día reclamado! Tu racha ahora es de \(result.current_days) días."
+                }
+            } else {
+                self.message = "Ya reclamaste el día de hoy. Vuelve mañana."
+            }
+        }
     }
 
     private func perform(_ operation: () async throws -> Void) async {
