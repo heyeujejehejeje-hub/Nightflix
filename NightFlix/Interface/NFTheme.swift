@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// MARLON's visual system: deep midnight surfaces, soft contrast, generous rounded geometry,
+/// WERO's visual system: deep midnight surfaces, soft contrast, generous rounded geometry,
 /// and a vivid aqua accent for a calm, premium cinema atmosphere.
 enum NF {
     // MARK: Palette
@@ -318,18 +318,18 @@ struct NFRoundIconButton: View {
 
 // MARK: - Wordmark
 
-/// The MARLON wordmark used in the home header.
+/// The WERO wordmark used in the home header.
 struct NFWordmark: View {
     var size: CGFloat = 27
     var body: some View {
-        Text("MARLON")
+        Text("WERO")
             .font(.system(size: size, weight: .black, design: .rounded))
             .kerning(-1.1)
             .foregroundStyle(LinearGradient(colors: [Color(red: 0.40, green: 0.96, blue: 0.86), Color(red: 0.40, green: 0.68, blue: 1.0)], startPoint: .leading, endPoint: .trailing))
             .shadow(color: Color(red: 0.28, green: 0.88, blue: 0.86).opacity(0.32), radius: 14)
             .lineLimit(1)
             .fixedSize()
-            .accessibilityLabel("MARLON")
+            .accessibilityLabel("WERO")
     }
 }
 
