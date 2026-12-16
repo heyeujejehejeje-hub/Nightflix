@@ -20,7 +20,7 @@ Versión web inicial de WERO. Se despliega como sitio estático mediante GitHub 
 El token se guarda en localStorage del navegador y no se incluye en el repositorio. Para un lanzamiento público se recomienda mover las credenciales y cualquier autenticación a un backend seguro.
 
 ## Límites de esta primera versión
-- La app iOS obtiene las URLs de reproducción a través de la lógica específica de su proveedor. Esa lógica debe portarse de forma explícita antes de poder iniciar el mismo título directamente desde el reproductor web; por ahora el botón abre la URL del proveedor configurado.
+- El repositorio iOS referencia `StreamingProviderURLBuilder`, pero su implementación no aparece en los archivos rastreados de `main`. Por eso WERO no inventa la ruta del proveedor: debes introducir su plantilla exacta en Configuración.
 - Favoritos se guardan localmente en el navegador; no se sincronizan entre dispositivos.
 - No incluye todavía cuentas, perfiles ni sincronización en la nube.
 
