@@ -7,7 +7,8 @@ Versión web inicial de WERO. Se despliega como sitio estático mediante GitHub 
 - Búsqueda global de películas y series.
 - Detalles y pósteres.
 - Mi lista guardada en el navegador.
-- Configuración local de TMDB Read Access Token y URL del proveedor.
+- Configuración local de TMDB Read Access Token, proveedor y plantilla de URL de reproducción.
+- Reproductor integrado mediante iframe cuando el proveedor admite inserción.
 - Diseño adaptable a móviles y escritorio.
 
 ## Configuración
