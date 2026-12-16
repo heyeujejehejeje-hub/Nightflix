@@ -5,12 +5,13 @@ on:
   push:
     branches:
       - main
+      - feature/wero-account-community
 
 permissions:
   contents: read
 
 concurrency:
-  group: wero-unsigned-ipa-${{ github.ref }}
+  group: marlon-unsigned-ipa-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
