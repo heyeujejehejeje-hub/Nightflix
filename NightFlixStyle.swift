@@ -25,14 +25,14 @@ enum AppSettingsStorageKey {
 enum NightFlixUserConfiguration {
     /// Credentials are baked in — the app requires no setup or user input.
     static let defaultTMDBCredential = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3MTNlY2VkZmQ1NmVkNDZiMDBiZTg1N2Q3ODg3NTE1MSIsIm5iZiI6MTc3OTYyMzA4Mi4xNzUsInN1YiI6IjZhMTJlNGFhOWFkOWYxOWE3ZWE5Y2NiZiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.8g0u3KwAVxnWszrKGfqvxrUl0VuG-_e0ZvTv5xDVRd4"
-    /// The built-in player: VidFast (https://vidfast.vc). Movies are served from
+    /// The built-in player: VidFast (https://player.vidfast.vc). Movies are served from
     /// `/movie/{tmdbId}` and episodes from `/tv/{tmdbId}/{season}/{episode}`.
-    static let defaultStreamingProviderBaseURL = "vidfast.vc"
+    static let defaultStreamingProviderBaseURL = "player.vidfast.vc"
 
     /// Bumped whenever the built-in provider changes, so any provider URL saved by an
     /// older build (Vidking, Videasy, or one typed during the old setup flow) is dropped
     /// and the current default takes over.
-    private static let currentStreamingProviderMigrationVersion = 2
+    private static let currentStreamingProviderMigrationVersion = 3
 
     static func migrateStreamingProviderIfNeeded(defaults: UserDefaults = .standard) {
         let key = AppSettingsStorageKey.streamingProviderMigrationVersion
